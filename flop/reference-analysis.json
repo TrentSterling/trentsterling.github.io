@@ -1,0 +1,163 @@
+{
+  "source": {
+    "title": "Improving ragdolls forever",
+    "creator": "Lincoln Margison",
+    "channel": "Lincoln Margison - Game Development",
+    "url": "https://www.youtube.com/watch?v=yY6vck8SuCY",
+    "uploadDurationSeconds": 511.303401,
+    "frameSize": [
+      640,
+      360
+    ],
+    "frameRate": 30,
+    "credit": "Source experiments and video: Lincoln Margison, “Improving ragdolls forever”. Interactive tutorial, explanations and implementation: Tront.",
+    "provenance": "Frames extracted from the video supplied by the user. Source labels are retained. No original implementation source code was supplied."
+  },
+  "frames": [
+    {
+      "id": "soft-limit",
+      "seconds": 58,
+      "title": "Resistance before the stop",
+      "caption": "The red end zones mark the region where the forearm encounters increasing resistance near its allowed range.",
+      "observed": "One simulated forearm is near the upper end of the illustrated angular arc. The frame is labeled “A soft limit, slowed down”.",
+      "limitation": "A still establishes the geometry and label; the change in angular speed requires the surrounding sequence.",
+      "timestamp": "00:58",
+      "image": "assets/reference/soft-limit.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=58s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 00:58 from Lincoln Margison’s Improving ragdolls forever. One simulated forearm is near the upper end of the illustrated angular arc. The frame is labeled “A soft limit, slowed down”."
+    },
+    {
+      "id": "neutral-pull",
+      "seconds": 80,
+      "title": "A resting target is a separate control",
+      "caption": "A weak restoring action biases the arm toward a selected neutral angle, even away from the range boundaries.",
+      "observed": "A white target tick appears inside the angular range. The frame is labeled “A soft pull towards neutral”.",
+      "limitation": "The video distinguishes the neutral pull from boundary resistance. The image alone does not reveal spring constants, damping, or torque units.",
+      "timestamp": "01:20",
+      "image": "assets/reference/neutral-pull.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=80s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 01:20 from Lincoln Margison’s Improving ragdolls forever. A white target tick appears inside the angular range. The frame is labeled “A soft pull towards neutral”."
+    },
+    {
+      "id": "neutral-body",
+      "seconds": 100,
+      "title": "Apply the target throughout the body",
+      "caption": "The neutral-pose comparison introduces bent elbows and knees across the simulated character.",
+      "observed": "The left figure is labeled “Hard limits”; the right, “Soft limits + tension”. The right figure is visibly more flexed.",
+      "limitation": "The creator uses a loose pose reference. This is not evidence that a single pose or one set of joint angles represents every relaxed person.",
+      "timestamp": "01:40",
+      "image": "assets/reference/neutral-body.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=100s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 01:40 from Lincoln Margison’s Improving ragdolls forever. The left figure is labeled “Hard limits”; the right, “Soft limits + tension”. The right figure is visibly more flexed."
+    },
+    {
+      "id": "anchored-hit",
+      "seconds": 183,
+      "title": "Remove gravity to inspect joint behavior",
+      "caption": "With one hand held in place, an impact reveals how the body responds while the joint controls keep influencing its pose.",
+      "observed": "The scene is labeled “A hit to the shoulder, slowed down” and “(right hand held)”. Both variants are shown together.",
+      "limitation": "The held hand introduces an external constraint. This is not a free-floating isolated body or a test of total angular-momentum conservation.",
+      "timestamp": "03:03",
+      "image": "assets/reference/anchored-hit.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=183s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 03:03 from Lincoln Margison’s Improving ragdolls forever. The scene is labeled “A hit to the shoulder, slowed down” and “(right hand held)”. Both variants are shown together."
+    },
+    {
+      "id": "falling",
+      "seconds": 300,
+      "title": "Let contact expose the difference",
+      "caption": "The falling comparison puts the same visual question under gravity: how do the limbs fold as the character reaches the ground?",
+      "observed": "Both labeled variants are landing with knees bent; the title reads “Falling”.",
+      "limitation": "The right variant combines soft limits and tension. The clip does not independently vary mass, contact friction, restitution, damping, and solver settings.",
+      "timestamp": "05:00",
+      "image": "assets/reference/falling.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=300s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 05:00 from Lincoln Margison’s Improving ragdolls forever. Both labeled variants are landing with knees bent; the title reads “Falling”."
+    },
+    {
+      "id": "stairs",
+      "seconds": 355,
+      "title": "Repeated contacts amplify the effect",
+      "caption": "A staircase repeatedly loads the joints and changes which limbs make contact, making the resulting pose sequence easier to judge.",
+      "observed": "The foreground figure is in a stair tumble under the label “Soft limits + tension”. A second figure is resting on the floor.",
+      "limitation": "This is a visual example, not an instrumented energy or biomechanical validation. The resting background figure is not a synchronized airborne comparison in this frame.",
+      "timestamp": "05:55",
+      "image": "assets/reference/stairs.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=355s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 05:55 from Lincoln Margison’s Improving ragdolls forever. The foreground figure is in a stair tumble under the label “Soft limits + tension”. A second figure is resting on the floor."
+    },
+    {
+      "id": "limb-impact",
+      "seconds": 415,
+      "title": "Separate the impact accent",
+      "caption": "The airborne comparison adds limb rotation to the soft-limit and tension setup, producing a more varied silhouette.",
+      "observed": "The left label is “Default ragdoll”. The right label explicitly adds “Soft limits & tension & limb impact”. The figures have distinct arm and leg configurations.",
+      "limitation": "The extra angular impulse is an additional input. It should be exposed as an artistic control, not attributed solely to a passive joint model or claimed to emerge automatically from ground friction.",
+      "timestamp": "06:55",
+      "image": "assets/reference/limb-impact.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=415s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 06:55 from Lincoln Margison’s Improving ragdolls forever. The left label is “Default ragdoll”. The right label explicitly adds “Soft limits & tension & limb impact”. The figures have distinct arm and leg configurations."
+    },
+    {
+      "id": "active-collapse",
+      "seconds": 462,
+      "title": "Active control adds another layer",
+      "caption": "The later example blends simulated motion with a locomotion system as the character loses support and collapses.",
+      "observed": "A single character is leaning back with arms extended and knees flexed on a dark ground plane.",
+      "limitation": "Foot placement and active motor strength are temporal controller behaviors; a still cannot prove successful physical balance, stepping logic, or the exact implementation.",
+      "timestamp": "07:42",
+      "image": "assets/reference/active-collapse.jpg",
+      "width": 640,
+      "height": 360,
+      "sourceUrl": "https://www.youtube.com/watch?v=yY6vck8SuCY&t=462s",
+      "credit": "Lincoln Margison — Improving ragdolls forever",
+      "alt": "Frame at 07:42 from Lincoln Margison’s Improving ragdolls forever. A single character is leaning back with arms extended and knees flexed on a dark ground plane."
+    }
+  ],
+  "editorialNotes": [
+    "Use these eight stills as short analytical references. Link each timestamp to the source video.",
+    "Do not imply that the creator invented springs, soft constraints, neutral posture, or active ragdolls.",
+    "Separate boundary resistance, neutral restoring torque, damping, active tracking, and extra impact impulses in the lab controls.",
+    "A spring stores and returns energy. Damping dissipates energy. A soft limit alone does not guarantee a non-bouncing response.",
+    "A more grounded visual result does not demonstrate increased mass or inertia.",
+    "The source presents hard-limit and soft-limit-plus-tension comparisons. A tutorial needs separate toggles to isolate these variables.",
+    "NASA neutral body posture is an informative pose reference, not a validated universal unconscious-body posture or numerical tuning preset.",
+    "The source frame around 01:54 is a Wikipedia page displaying NASA material; cite NASA itself for physiological details.",
+    "Do not include the private Discord screenshot or full source video in the public-facing artifact."
+  ],
+  "supportingPrimarySources": [
+    {
+      "title": "Evaluation of Neutral Body Posture on Shuttle Mission STS-57 (SPACEHAB-1)",
+      "organization": "NASA",
+      "url": "https://ntrs.nasa.gov/citations/20040200967",
+      "finding": "The six observed crew members did not individually exhibit the nominal MSIS posture; the report recommends considering a range of postures for design."
+    },
+    {
+      "title": "Neutral Body Posture Specifications",
+      "organization": "NASA",
+      "url": "https://www.nasa.gov/image-article/neutral-body-posture-specifications/",
+      "finding": "Describes Skylab-derived neutral body posture research and its use in design."
+    }
+  ]
+}
