@@ -483,3 +483,9 @@ button, select,
   #joint-bounds { max-width: 130px; text-align: right; white-space: normal; font-size: .6875rem; }
   .lane-target { font-size: .6875rem; }
 }
+
+/* Keep cap-collision evidence visible beside the live joint state. */
+.lane-impact { display:block; margin-top:.3rem; font-size:.75rem; color:var(--muted,#91a6a8); }
+.stop-explanation { margin-top:1.5rem; padding:1.4rem; border:1px solid var(--border,#344345); border-radius:12px; background:var(--panel,#192426); }
+.stop-explanation h3 { margin-top:0; }
+.stop-explanation p { max-width:90ch; line-height:1.65; }
