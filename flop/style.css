@@ -473,3 +473,13 @@ button, select,
   .transport-main { flex: 1; }
   .transport-speed { margin-left: 0; }
 }
+
+/* The shared caps and neutral target remain visible during the experiment. */
+.lane-target { color: #b8c9cb; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.lane-experiment .lane-target { color: var(--lime); }
+.torque-legend { display: flex; gap: 16px; font-size: .75rem; margin: 4px 0; }
+#joint-bounds { font-size: .75rem; }
+@media (max-width: 520px) {
+  #joint-bounds { max-width: 130px; text-align: right; white-space: normal; font-size: .6875rem; }
+  .lane-target { font-size: .6875rem; }
+}
