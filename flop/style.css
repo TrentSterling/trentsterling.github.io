@@ -201,6 +201,7 @@ details[open] > summary::after { content: "−"; }
 .equation-strip > span { font-size: .625rem; letter-spacing: .1em; color: var(--lime); white-space: nowrap; }
 .equation-strip > p { font-size: 1.1rem; font-family: ui-serif, Georgia, serif; }
 .explanation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; }
+.coverage-summary { margin-bottom: 32px; }
 .explanation-grid h3 { font-size: 1.125rem; margin-bottom: 12px; }
 .explanation-grid p { color: var(--muted); font-size: .875rem; margin-top: 12px; line-height: 1.75; }
 .download-button { display: inline-block; border: 1px solid var(--lime); color: var(--lime); font-size: .8125rem; text-decoration: none; border-radius: 5px; padding: 11px 17px; white-space: nowrap; }
