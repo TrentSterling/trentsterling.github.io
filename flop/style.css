@@ -490,3 +490,10 @@ button, select,
 .stop-explanation { margin-top:1.5rem; padding:1.4rem; border:1px solid var(--border,#344345); border-radius:12px; background:var(--panel,#192426); }
 .stop-explanation h3 { margin-top:0; }
 .stop-explanation p { max-width:90ch; line-height:1.65; }
+
+.scene-tabs { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.scene-toolbar .fixed-badge { flex-shrink: 1; }
+.view-nav .review-nav { align-self: center; color: var(--muted); padding: 6px 10px; font-weight: 550; font-size: .8125rem; text-decoration: none; white-space: nowrap; }
+.view-nav .review-nav:hover, .view-nav .review-nav:focus-visible { color: var(--ink); }
+.motion-review-link { display: block; margin: 8px 0; font-size: .85rem; }
+@media (max-width: 760px) { .view-nav { overflow-x: auto; min-width: 0; } }
