@@ -497,3 +497,11 @@ button, select,
 .view-nav .review-nav:hover, .view-nav .review-nav:focus-visible { color: var(--ink); }
 .motion-review-link { display: block; margin: 8px 0; font-size: .85rem; }
 @media (max-width: 760px) { .view-nav { overflow-x: auto; min-width: 0; } }
+
+.guard-controls { margin: 0 0 14px; padding: 10px; border: 1px solid var(--edge); border-radius: 6px; }
+.guard-controls legend { font-weight: 600; }
+.guard-controls select { width: 100%; margin: 6px 0; }
+.guard-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+.guard-switches label { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+#guard-readout { display: block; white-space: pre-line; font-size: .75rem; line-height: 1.55; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scene-tabs { min-width: 0; overflow-x: auto; }
