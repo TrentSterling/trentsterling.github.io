@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#111719">
   <meta name="description" content="A Tront interactive physics lab: isolate soft limits, passive tension and damping, inspect real rigid-body motion, and bring the same torque model into Unity. Inspired by Lincoln Margison.">
   <title>FLOP · Physical character lab</title>
-  <meta name="application-version" content="0.6.0">
+  <meta name="application-version" content="0.7.0">
   <link rel="stylesheet" href="style.css?v=742463c50b08">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23101718'/%3E%3Cpath d='M14 16h36v9H37v25H27V25H14z' fill='%23d7fb80'/%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip-link" href="#controls">Skip to experiment controls</a>
   <header class="site-header">
-    <a class="brand" href="#lab" data-view="lab" aria-label="FLOP, a Tront physics lab"><span class="brand-mark" aria-hidden="true">F</span><span>FLOP<span class="brand-sub">TRONT · V0.6.0</span></span></a>
+    <a class="brand" href="#lab" data-view="lab" aria-label="FLOP, a Tront physics lab"><span class="brand-mark" aria-hidden="true">F</span><span>FLOP<span class="brand-sub">TRONT · V0.7.0</span></span></a>
     <nav class="view-nav" aria-label="Lab views">
       <button class="active" data-view="lab" aria-current="page">Lab</button>
       <a class="review-nav" href="motion-review.html">Impact review</a>
@@ -36,6 +36,7 @@
               <button role="tab" aria-selected="false" data-scene="standing">Standing fall</button>
               <button role="tab" aria-selected="false" data-scene="drag">Ground drag</button>
               <button role="tab" aria-selected="false" data-scene="catch">Catch the Edge</button>
+              <button role="tab" aria-selected="false" data-scene="step">Catch Your Step</button>
               <button role="tab" aria-selected="false" data-scene="protection">Protective fall</button>
               <button role="tab" aria-selected="false" data-scene="drop">Drop</button>
               <button role="tab" aria-selected="false" data-scene="stairs">Stairs</button>
@@ -43,7 +44,7 @@
               <button role="tab" aria-selected="false" data-scene="elbow">Elbow overload</button>
               <button role="tab" aria-selected="false" data-scene="active">Pose motors</button>
             </div>
-            <label class="scene-select-label" for="scene-select">Experiment<select id="scene-select"><option value="joint">Single joint</option><option value="float">Zero gravity</option><option value="held">Held hand</option><option value="standing">Standing fall</option><option value="drag">Ground drag</option><option value="catch">Catch the Edge</option><option value="protection">Protective fall</option><option value="drop">Drop</option><option value="stairs">Stairs</option><option value="impact">Impact</option><option value="elbow">Elbow overload</option><option value="active">Pose motors</option></select></label>
+            <label class="scene-select-label" for="scene-select">Experiment<select id="scene-select"><option value="joint">Single joint</option><option value="float">Zero gravity</option><option value="held">Held hand</option><option value="standing">Standing fall</option><option value="drag">Ground drag</option><option value="catch">Catch the Edge</option><option value="step">Catch Your Step</option><option value="protection">Protective fall</option><option value="drop">Drop</option><option value="stairs">Stairs</option><option value="impact">Impact</option><option value="elbow">Elbow overload</option><option value="active">Pose motors</option></select></label>
             <span class="fixed-badge" id="joint-bounds">Same hard caps: −70° to +70°</span>
           </div>
           <div class="viewport" id="viewport">
@@ -76,6 +77,16 @@
           <summary><span class="drawer-label"><i class="lane-line right-line"></i>Experiment controls</span><span class="summary-hint">Tune the cyan lane</span></summary>
           <aside class="control-panel" id="controls" aria-label="Experiment controls">
             <div class="panel-title"><div><p class="eyebrow">CYAN LANE</p><h1>Experiment</h1></div><button id="defaults" class="text-button">Restore defaults</button></div>
+            <fieldset class="guard-controls" id="step-control" hidden>
+              <legend>Catch Your Step</legend>
+              <label for="step-shove">Chest impulse <output id="step-strength">7 N·s</output></label>
+              <input id="step-shove" type="range" min="0" max="60" step=".5" value="7">
+              <label for="step-planner">Foothold planner</label>
+              <select id="step-planner"><option value="velocity">Velocity projection</option><option value="capture">Capture point</option></select>
+              <button type="button" id="step-landing">Replay to loaded landing</button>
+              <p>Gold ring marks the intended foothold. Green dot marks the loaded contact. Play continues both lanes through the two-second score and two more seconds of observation.</p>
+              <output id="step-readout"></output>
+            </fieldset>
             <fieldset class="guard-controls" id="catch-control" hidden>
               <legend>Catch the Edge</legend>
               <label for="table-edge">Table offset <output id="edge-value-m">0.00 m</output></label>
@@ -151,7 +162,7 @@
       <div class="equation-strip"><span>COMBINE, THEN BOUND</span><p>τ = clamp(τ<sub>rest</sub> + τ<sub>edge</sub> + τ<sub>damp</sub> + τ<sub>active</sub>, −τ<sub>max</sub>, +τ<sub>max</sub>)</p></div>
       <div class="stop-explanation"><h3>A hard stop still needs an impact response.</h3><p>In the single-joint experiment, both lanes use the same stop bounciness: the outgoing angular speed is the incoming speed reversed and multiplied by 0.6. A stationary arm receives no rebound. The improved joint also has continuous neutral tension and progressive edge damping, so it can slow and turn before reaching a cap.</p><p>The browser adds this impact response to its fixed-mount teaching hinge. The full-body scenes use the physics engine’s native joint limits. Unity exposes angular stop bounciness directly through <a href="https://docs.unity3d.com/6000.0/Documentation/ScriptReference/JointLimits-bounciness.html" target="_blank" rel="noopener">JointLimits.bounciness</a>; collider bounciness is a separate setting.</p></div><div class="explanation-grid"><article><h3>What the lab keeps honest</h3><p>Hard limits remain enabled in both lanes. A shared initial spin starts the single-joint comparison from neutral; both lanes advance on the same 1/120 s clock. The limb-impact accent is a separate, labeled input. Run “Both hard” to check baseline parity, then restore “Improved · neutral + damping” for the main comparison.</p><p>The full-body figure is an intentionally simplified hinge rig. Shoulders and hips do not reproduce full anatomical swing and twist. The active example exposes motor effort, without claiming to solve balance or walking.</p></article><article><h3>What zero gravity tells you</h3><p>Removing gravity makes weak restoring torques easier to see. It does not remove mass or rotational inertia. The body can change its internal configuration while its total momentum follows the external forces and constraints.</p><p>Relaxed microgravity posture is a useful visual reference. NASA's STS-57 study found variation across its six subjects and warned against treating one composite posture as sufficient. <a href="https://ntrs.nasa.gov/citations/20040200967" target="_blank" rel="noopener">Read NASA's study</a>.</p></article></div>
     </section>
-      <div class="reading-footer"><span>FLOP / TRONT · V0.6.0</span><button data-view="lab">Try it in the lab</button></div>
+      <div class="reading-footer"><span>FLOP / TRONT · V0.7.0</span><button data-view="lab">Try it in the lab</button></div>
     </div>
     <div class="reading-view" data-panel="unity" hidden>
       <div class="reading-nav"><span>UNITY REFERENCE</span><button data-view="lab">Back to the lab</button></div>
@@ -176,10 +187,10 @@
 <figure class="reference-card"><a href="https://www.youtube.com/watch?v=yY6vck8SuCY&t=462s" target="_blank" rel="noopener"><img src="assets/reference/active-collapse.jpg" width="640" height="360" loading="lazy" alt="Frame at 07:42 from Lincoln Margison’s Improving ragdolls forever. A single character is leaning back with arms extended and knees flexed on a dark ground plane."><span class="timestamp">07:42</span></a><figcaption><h3>Active control adds another layer</h3><p>The later example blends simulated motion with a locomotion system as the character loses support and collapses.</p><p class="reference-note">Foot placement and active motor strength are temporal controller behaviors; a still cannot prove successful physical balance, stepping logic, or the exact implementation.</p><a class="credit-link" href="https://www.youtube.com/watch?v=yY6vck8SuCY&t=462s" target="_blank" rel="noopener">Lincoln Margison · 07:42 · Watch source</a></figcaption></figure></div>
     </section>
     <section class="sources-section content-section" id="sources"><div><p class="eyebrow">CREDITS & SCOPE</p><h2>Inspired by the experiment.<br>Built to pull it apart.</h2><p>Original video and demonstrated experiments: <a href="https://www.youtube.com/watch?v=yY6vck8SuCY" target="_blank" rel="noopener">Lincoln Margison</a>. Interactive tutorial, independent implementation and Unity reference: Tront. Reference stills retain their source attribution. No affiliation or endorsement is implied.</p></div><div class="source-links"><a href="https://ntrs.nasa.gov/citations/20040200967" target="_blank" rel="noopener"><span>NASA</span>Neutral Body Posture · STS-57 study</a><a href="https://docs.unity3d.com/6000.0/Documentation/Manual/class-ConfigurableJoint.html" target="_blank" rel="noopener"><span>UNITY</span>ConfigurableJoint reference</a><a href="https://rapier.rs/docs/user_guides/javascript/joints/" target="_blank" rel="noopener"><span>RAPIER</span>Constraints and joint motors</a><a href="downloads/tront-ragdoll-lab-source.zip" download><span>SOURCE</span>Download the complete lab</a></div></section>
-      <div class="reading-footer"><span>FLOP / TRONT · V0.6.0</span><button data-view="lab">Back to the lab</button></div>
+      <div class="reading-footer"><span>FLOP / TRONT · V0.7.0</span><button data-view="lab">Back to the lab</button></div>
     </div>
   </main>
   <div class="toast" id="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=b7748f747f77"></script>
+  <script type="module" src="app.js?v=19f69cc2ec32"></script>
 </body>
 </html>
