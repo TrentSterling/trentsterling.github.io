@@ -505,3 +505,7 @@ button, select,
 .guard-switches label { display: flex; align-items: center; gap: 6px; min-height: 36px; }
 #guard-readout { display: block; white-space: pre-line; font-size: .75rem; line-height: 1.55; color: var(--muted); font-variant-numeric: tabular-nums; }
 .scene-tabs { min-width: 0; overflow-x: auto; }
+
+#catch-control input[type=range] { width:100%; }
+#catch-control p { font-size:.78rem; line-height:1.4; }
+#catch-readout { display:block; white-space:pre-line; font-size:.78rem; line-height:1.45; font-variant-numeric:tabular-nums; }
