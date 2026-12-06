@@ -7,6 +7,8 @@ layout(location=1) in uint corner;
 uniform vec4 cam[5];
 out vec3 color;
 flat out uint slab;
+out vec3 worldPosition;
+flat out uint actor;
 const vec2 corners[6] = vec2[6](vec2(0,0),vec2(1,0),vec2(0,1),vec2(0,1),vec2(1,0),vec2(1,1));
 const float shade[6] = float[6](0.72,0.86,0.50,1.08,0.97,0.64);
 void main() {
@@ -24,6 +26,7 @@ void main() {
   vec3 rgb = vec3(float(data.z & 255u),float((data.z >> 8u) & 255u),float((data.z >> 16u) & 255u))/255.0;
   color = rgb * shade[dir];
   slab = (data.w >> 3u) & 3u;
+  worldPosition = world; actor = data.w & 32u;
 }`;
 const fragmentSource = `#version 300 es
 precision highp float;
@@ -31,9 +34,19 @@ precision highp int;
 uniform vec4 cam[5];
 in vec3 color;
 flat in uint slab;
+in vec3 worldPosition;
+flat in uint actor;
 out vec4 pixel;
 void main() {
   if ((uint(cam[3].w) & (1u << slab)) == 0u) discard;
+  vec3 delta = worldPosition - (cam[4].xyz + vec3(0.4375,0.84375,0.3125));
+  vec2 ellipse = vec2(dot(delta,cam[0].xyz)/0.75,dot(delta,cam[1].xyz)/1.15);
+  if (cam[4].w > 0.5 && actor == 0u && worldPosition.z <= 1.25001 &&
+      dot(delta,cam[2].xyz) < 0.0 && dot(ellipse,ellipse) < 1.0) {
+    // Convert GL's bottom-left fragment coordinate to the shared top-left grid.
+    uvec2 position = uvec2(gl_FragCoord.x,cam[2].w-gl_FragCoord.y);
+    if (((position.x | position.y) & 1u) != 0u) discard;
+  }
   pixel = vec4(color,1);
 }`;
 

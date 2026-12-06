@@ -24,3 +24,6 @@ footer .archive-links{position:static;display:none}
 footer:has(#camera-controls:not([hidden])) .archive-links{display:flex}
 .play-controls{flex-wrap:nowrap;gap:5px}.play-controls button{padding:6px 10px;min-width:44px}
 @media(max-width:600px){.play-controls{flex-wrap:wrap}.play-controls button{min-height:44px}.play-hint{font-size:11px}header p{display:none}h1{font-size:1.3rem}header{top:16px}.performance #mesh{display:none}}
+
+/* Detailed engine measurements stay available without dominating the play view. */
+#diagnostics>output,#diagnostics>#mesh{display:block;margin:5px 0}

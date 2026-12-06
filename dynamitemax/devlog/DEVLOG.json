@@ -314,6 +314,40 @@
         }
       ],
       "links": []
+    },
+    {
+      "id": "finding-the-way-back",
+      "date": "2026-12-06",
+      "version": "v0.0.8",
+      "kind": "release",
+      "title": "Finding the way back",
+      "body": [
+        "The Golden Room now has tested round trips, not just routes to the idol. The middle approach returns with movement and jumping; upper and lower approaches each use one deliberate return throw. Failed plain and premature-throw attempts remain in the development evidence. There is no reset shortcut in these tests, and no progression system has been enabled.",
+        "A material-only art pass adds a pale lower-floor boundary and a wider breach fissure. All 2,949,120 volume cells were compared: 380 material values changed, with no occupancy or permanent-bedrock changes. Matched desktop and portrait captures show a bounded lower passage. The fissure remains subtle in portrait.",
+        "The rendered return test found a real problem that collision checks missed: foreground stone hid most of Max after two returns. A local stippled reveal now exposes his silhouette while leaving actual terrain and collision untouched. The first implementation failed its visibility gate because closing faces exactly at Z=1.25 remained opaque. Mesh-and-effect ray analysis found the boundary, and an inclusive-plane correction passed both exact pixel fixtures and actual WebGPU, WebGL2 and CPU captures.",
+        "In the controlled WebGPU return captures, visible actor pixels increased from about21% to76% on the upper route and47% to82% on the lower route. The already-visible middle route did not regress. All renderer variants retained identical terrain hashes and player states. The dense stipple is a functional readability improvement, not proof of polished art or human preference. The developer lab includes the solid baseline for comparison; detailed engine measurements now stay under a Performance disclosure.",
+        "Round-trip replay, cell/mesh reset, per-material conservation, bedrock and body-clearance checks pass. Some material remains retained while Max stands in its settling space; return reachability does not mean every stationary queue drains. The existing movement-recovery lab still verifies full return of its43,088 removed cells. Human enjoyment, physical tablet/Xbox testing, the later adventure and exact Library-master synchronization remain incomplete.",
+        "Preservation work checked five unique supplied archives and six linked primary pages. No original Flash executable or ActionScript project was found in that bounded search. Historical video and images remain preserved, but playable Flash preservation still needs the original artifact and its dependencies. The historical conversation package informs the project without replacing Rust/WASM."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/return-v008-solid.png",
+          "alt": "Actual WebGPU return with solid foreground baseline: Max is largely hidden",
+          "label": "Actual WebGPU return with solid foreground baseline: Max is largely hidden",
+          "type": "runtime",
+          "provenance": "Controlled local release-WASM return replay; actual WebGPU capture, not generated concept art",
+          "sha256": "22118d1eda6168fa147cbddbe013ff7ddac56101ae2ed8d9f423735a15efa21a"
+        },
+        {
+          "src": "assets/return-v008-visible.png",
+          "alt": "Actual WebGPU return with corrected foreground reveal; same terrain and player state",
+          "label": "Actual WebGPU return with corrected foreground reveal; same terrain and player state",
+          "type": "runtime",
+          "provenance": "Controlled local release-WASM return replay; actual WebGPU capture, not generated concept art",
+          "sha256": "a9f379a7fd799523464b6143c238207d2f6a8a722d577d698b5056e9b85739c1"
+        }
+      ],
+      "links": []
     }
   ],
   "snapshot": {

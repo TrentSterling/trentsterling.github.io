@@ -6,7 +6,8 @@ export function createSoftware(canvas, mesh, count) {
   const shade = [.72, .86, .50, 1.08, .97, .64], lastCamera = new Float32Array(20);
   const stats = { width: 0, height: 0, bufferBytes: 0, rasterMs: 0, rasterFrames: 0, cachedFrames: 0 };
   let width = 0, height = 0, image, color, depth, dirty = true, disposed = false;
-  function triangle(ax, ay, az, bx, by, bz, cx, cy, cz, rgba) {
+  let revealX=0,revealY=0,revealInvX=0,revealInvY=0,revealDepth=0;
+  function triangle(ax, ay, az, bx, by, bz, cx, cy, cz, rgba, worldZA, worldZB, worldZC, reveal) {
     const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
     if (Math.abs(area) < 1e-9) return;
     const minX = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - .5)), maxX = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - .5));
@@ -19,7 +20,13 @@ export function createSoftware(canvas, mesh, count) {
         const c = 1 - a - b;
         if (a < -1e-10 || b < -1e-10 || c < -1e-10) continue;
         const z = Math.fround(a * az + b * bz + c * cz);
-        if (z >= 0 && z <= 1 && z < depth[i]) { depth[i] = z; color[i] = rgba; }
+        if (z >= 0 && z <= 1 && z < depth[i]) {
+          if (reveal && z < revealDepth && a*worldZA+b*worldZB+c*worldZC <= 1.25001) {
+            const dx=(x+.5-revealX)*revealInvX,dy=(y+.5-revealY)*revealInvY;
+            if (dx*dx+dy*dy < 1 && ((x|y)&1)) continue;
+          }
+          depth[i] = z; color[i] = rgba;
+        }
       }
     }
   }
@@ -43,6 +50,11 @@ export function createSoftware(canvas, mesh, count) {
       const began = performance.now();
       color.fill(0xff231d0b); depth.fill(1);
       const halfW = width * .5, halfH = height * .5, mask = cam[15] | 0;
+      const acx=cam[16]+.4375-cam[12],acy=cam[17]+.84375-cam[13],acz=cam[18]+.3125-cam[14];
+      revealX=(acx*cam[0]+acy*cam[1]+acz*cam[2])*cam[3]*halfW+halfW;
+      revealY=halfH-(acx*cam[4]+acy*cam[5]+acz*cam[6])*cam[7]*halfH;
+      revealInvX=1/(.75*cam[3]*halfW);revealInvY=1/(1.15*cam[7]*halfH);
+      revealDepth=.4+(acx*cam[8]+acy*cam[9]+acz*cam[10])/128;
       for (let face = 0; face < count; face++) {
         const i = face * 4, packed = mesh[i], extent = mesh[i + 1], material = mesh[i + 2], info = mesh[i + 3];
         if (!(mask & (1 << ((info >> 3) & 3)))) continue;
@@ -59,8 +71,10 @@ export function createSoftware(canvas, mesh, count) {
         const vx = h * cam[v] * cam[3] * halfW, vy = -h * cam[4 + v] * cam[7] * halfH, vz = h * cam[8 + v] / 128;
         const r = Math.min(255, Math.round((material & 255) * shade[dir])), g = Math.min(255, Math.round(((material >>> 8) & 255) * shade[dir])), b = Math.min(255, Math.round(((material >>> 16) & 255) * shade[dir]));
         const rgba = (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
-        triangle(sx, sy, sz, sx + ux, sy + uy, sz + uz, sx + vx, sy + vy, sz + vz, rgba);
-        triangle(sx + vx, sy + vy, sz + vz, sx + ux, sy + uy, sz + uz, sx + ux + vx, sy + uy + vy, sz + uz + vz, rgba);
+        const worldZ=z+cam[14],uZ=u===2?w:0,vZ=v===2?h:0;
+        const reveal=cam[19]>.5&&!actor&&worldZ<=1.25001;
+        triangle(sx, sy, sz, sx + ux, sy + uy, sz + uz, sx + vx, sy + vy, sz + vz, rgba,worldZ,worldZ+uZ,worldZ+vZ,reveal);
+        triangle(sx + vx, sy + vy, sz + vz, sx + ux, sy + uy, sz + uz, sx + ux + vx, sy + uy + vy, sz + uz + vz, rgba,worldZ+vZ,worldZ+uZ,worldZ+uZ+vZ,reveal);
       }
       pixels.putImageData(image, 0, 0);
       context.imageSmoothingEnabled = false; context.drawImage(surface, 0, 0, canvas.width, canvas.height);

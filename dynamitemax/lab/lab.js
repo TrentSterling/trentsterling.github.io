@@ -4,8 +4,9 @@ const state=$('run-state');
 function game(){return frame.contentWindow;}
 function key(code,down){const w=game();w.dispatchEvent(new w.KeyboardEvent(down?'keydown':'keyup',{code,key:code==='Space'?' ':code.replace('Key','').toLowerCase(),bubbles:true}));if(down)held.add(code);else held.delete(code);}
 function stop(message='Stopped.'){launchToken++;for(const code of [...held])key(code,false);run=null;state.textContent=message;}
-function load(){stop('Loading renderer.');frame.src=`../?renderer=${encodeURIComponent($('renderer').value)}`;}
+function load(){stop('Loading renderer.');frame.src=`../?renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}`;}
 $('renderer').onchange=load;
+$('occlusion').onchange=load;
 $('stop').onclick=()=>stop();
 $('reset').onclick=()=>{stop();const d=game().document;const reset=d.getElementById('reset-world')||d.getElementById('reset-temple');if(reset){reset.click();state.textContent='World reset requested.';}else{frame.src=frame.src;state.textContent='Reloading original world.';}};
 const views={golden:[-12,14,1],front:[0,0,1],depth:[-35,28,1],close:[-12,14,1.65]};

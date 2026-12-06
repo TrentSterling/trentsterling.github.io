@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const diagnostics = window.__dm = {
-  version: '0.0.7', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.8', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
@@ -71,7 +71,7 @@ function fail(error) {
 const shader = `
 struct Camera { right: vec4f, up: vec4f, forward: vec4f, focus: vec4f, actor: vec4f }
 @group(0) @binding(0) var<uniform> cam: Camera;
-struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @location(1) @interpolate(flat) slab: u32 }
+struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @location(1) @interpolate(flat) slab: u32, @location(2) world: vec3f, @location(3) @interpolate(flat) actor: u32 }
 @vertex fn vertex(@builtin(vertex_index) vi: u32, @location(0) data: vec4u) -> Output {
   let corners = array<vec2f,6>(vec2f(0,0),vec2f(1,0),vec2f(0,1),vec2f(0,1),vec2f(1,0),vec2f(1,1));
   let origin = vec3f(f32(data.x & 1023u),f32((data.x >> 10u) & 1023u),f32((data.x >> 20u) & 1023u));
@@ -89,10 +89,20 @@ struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @
   let shade = array<f32,6>(0.72,0.86,0.50,1.08,0.97,0.64);
   out.color = rgb * shade[dir];
   out.slab = (data.w >> 3u) & 3u;
+  out.world = world; out.actor = data.w & 32u;
   return out;
 }
 @fragment fn fragment(input: Output) -> @location(0) vec4f {
   if ((u32(cam.focus.w) & (1u << input.slab)) == 0u) { discard; }
+  // Dithered presentation of foreground occlusion; authoritative cells stay solid.
+  let delta = input.world - (cam.actor.xyz + vec3f(0.4375,0.84375,0.3125));
+  let ellipse = vec2f(dot(delta,cam.right.xyz)/0.75,dot(delta,cam.up.xyz)/1.15);
+  // Include the closing plane of foreground cells ending at Z1.25.
+  if (cam.actor.w > 0.5 && input.actor == 0u && input.world.z <= 1.25001 &&
+      dot(delta,cam.forward.xyz) < 0.0 && dot(ellipse,ellipse) < 1.0) {
+    let pixel = vec2u(input.position.xy);
+    if (((pixel.x | pixel.y) & 1u) != 0u) { discard; }
+  }
   return vec4f(input.color,1);
 }`;
 
@@ -127,8 +137,8 @@ let throwQueued=false, gamepadThrowDown=false, audio=null, muted=false;
 let playerCore = null, jumpQueued = false, gamepadAxis = 0, gamepadJumpDown = false;
 let inputFocused = document.hasFocus(), simAccumulator = 0, simPrevious = 0;
 // Local observations only: no reward state, networking or inference of enjoyment.
-const playtest=diagnostics.playtest={schema:1,method:'Browser-sampled positions; not a deterministic route oracle',galleryEntries:0,postArrivalThrows:0,worldResets:0,recoveries:0,approachesObserved:[],events:[],humanFunVerified:false};
-let roomPreviousX=null,roomApproach=null,roomArrived=false;
+const playtest=diagnostics.playtest={schema:1,method:'Browser-sampled positions; not a deterministic route oracle',galleryEntries:0,galleryReturns:0,postArrivalThrows:0,worldResets:0,recoveries:0,approachesObserved:[],events:[],humanFunVerified:false};
+let roomPreviousX=null,roomApproach=null,roomArrived=false,roomReturnEligible=false;
 function roomEvent(kind,extra={}) {
   playtest.events.push({kind,tick:playerCore?.player_state(5)||0,...extra});
   if(playtest.events.length>32)playtest.events.shift();
@@ -141,10 +151,14 @@ function observeRoom() {
   }
   roomPreviousX=p.x;
   if(!roomArrived&&p.x>=15.875&&p.x<=16.875&&p.feetY>=2.5&&p.feetY<=2.8&&p.grounded){
-    roomArrived=true;playtest.galleryEntries++;
+    roomArrived=true;roomReturnEligible=true;playtest.galleryEntries++;
     const approach=roomApproach||'unclassified';
     if(!playtest.approachesObserved.includes(approach))playtest.approachesObserved.push(approach);
     roomEvent('gallery-entered',{approach,x:p.x,feetY:p.feetY,blasts:playerCore.boom_state(0)});
+  }
+  if(roomReturnEligible&&p.grounded&&p.x>=10.25&&p.x<=11.25){
+    roomReturnEligible=false;playtest.galleryReturns++;
+    roomEvent('returned-to-courtyard',{x:p.x,feetY:p.feetY});
   }
 }
 function clearMovementInput() {
@@ -208,13 +222,13 @@ for (const button of document.querySelectorAll('[data-move]')) {
 }
 $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inputFocused = true; jumpQueued = true; });
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
-$('reset-max').onclick = () => { playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
+$('reset-max').onclick = () => { playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
 function armAudio() {
   if(!audio && typeof window.AudioContext==='function') audio=new AudioContext();
   audio?.resume?.();
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
-function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;playerCore.world_reset(); clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
+function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
 $('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
 $('throw').onclick=e=>{if(e.detail===0)queueThrow();};
 $('reset-world').onclick=resetWorld;
@@ -395,6 +409,8 @@ async function createWebGPU(adapter, core, count) {
 async function start() {
   const began = performance.now();
   const requested = new URLSearchParams(location.search).get('renderer');
+  const foregroundReveal = new URLSearchParams(location.search).get('occlusion') !== 'solid';
+  diagnostics.foregroundReveal = { enabled: foregroundReveal, mode: 'foreground-dither', radiusMetres: [.75,1.15], retainedPixelFraction: .25, changesCollision: false };
   diagnostics.rendererRequest = ['webgpu', 'webgl2', 'software'].includes(requested) ? requested : 'auto';
   if (!navigator.gpu) diagnostics.adapterAttempts.push({ path: 'WebGPU API', result: 'not exposed' });
   const [adapter, response] = await Promise.all([requested !== 'webgl2' && requested !== 'software' && navigator.gpu ? requestAdapter() : null, fetch('./core.wasm')]);
@@ -488,7 +504,8 @@ async function start() {
     viewScale = 2 / (scale * canvas.clientHeight);
     data.set([cy, 0, -sy, scale / aspect, sy * sp, cp, cy * sp, scale, sy * cp, -sp, cy * cp, 0, worldWidth / 2 + camera.panX, worldHeight / 2 + camera.panY, 1.5, mask]);
     for (let i = 0; i < 9; i++) playerState[i] = core.player_state(i);
-    data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = 0;
+    data[11] = height;
+    data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = foregroundReveal ? 1 : 0;
     Object.assign(diagnostics.player, { x: playerState[0], feetY: playerState[1], vx: playerState[2], vy: playerState[3], grounded: !!playerState[4], ticks: playerState[5] });
     observeRoom();
     const frameDt=previous?Math.min((now-previous)/1000,.05):0;
