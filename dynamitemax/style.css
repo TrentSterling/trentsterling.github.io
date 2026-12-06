@@ -27,3 +27,6 @@ footer:has(#camera-controls:not([hidden])) .archive-links{display:flex}
 
 /* Detailed engine measurements stay available without dominating the play view. */
 #diagnostics>output,#diagnostics>#mesh{display:block;margin:5px 0}
+
+/* Captured gameplay contacts must survive finger drift and multi-touch. */
+.play-controls button{touch-action:none}

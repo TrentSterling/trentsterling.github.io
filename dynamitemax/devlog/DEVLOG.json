@@ -487,6 +487,34 @@
           "url": "https://tront.xyz/dynamitemax/"
         }
       ]
+    },
+    {
+      "id": "keep-holding",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Keep holding",
+      "summary": "A real browser gesture was cancelling movement while fingers were still on the controls.",
+      "body": [
+        "The existing tests covered taps and shortcuts, but not a held movement contact while other fingers jumped and threw dynamite. Actual Chrome touch events reproduced a failure: a small finger drift caused the browser to cancel every contact. Max stopped moving before the finger was released, even though neither the game camera nor page scale visibly changed.",
+        "The fix sets touch-action:none only on gameplay buttons. It prevents the browser from taking over those contacts for pan or zoom. The canvas retains its existing camera gestures. The compiled Rust/WASM binary is byte-for-byte unchanged, as are collision, movement tuning, destruction and fuse timing.",
+        "All 33 browser scenarios pass across WebGPU, WebGL2 and CPU: simultaneous contacts, drift, contact separation, explicit cancellation, orientation changes, focused keyboard actions and canvas gestures. Focused Throw already worked; its keyboard and pointer deduplication behavior gained a regression check without changing implementation.",
+        "The image below captures held contacts after drift. The associated trusted event and simulation-input traces establish that movement stayed held; a screenshot alone cannot establish that. These are synthetic browser touch inputs, not a physical tablet or controller qualification. Human enjoyment and the full adventure remain unfinished."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/multitouch-v013.png",
+          "alt": "Actual Golden Room with Left held, Max airborne and dynamite visible after a multi-contact drift test",
+          "label": "Actual runtime during held multi-contact input",
+          "type": "runtime",
+          "provenance": "reports/input-browser-fixed-v013-held/receipt.json; actual Chrome CDP contacts; SHA256 07a89d310bda26906ce2483984902826f4d52b6843e8774056d732fb75b336dc"
+        }
+      ],
+      "links": [
+        {
+          "label": "Try the Golden Room",
+          "url": "https://tront.xyz/dynamitemax/"
+        }
+      ]
     }
   ],
   "snapshot": {
