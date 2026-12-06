@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "editorialSha256": "f33b9f8b86cf7d1d23960df4516fd135238ab25c211a3cb4d40e36d67ef0f580",
+  "markdown": "history/f33b9f8b86cf7d1d23960df4516fd135238ab25c211a3cb4d40e36d67ef0f580.md",
+  "relativeBase": "chronicle/",
+  "media": {
+    "media/v040-farm-overview.webp": {
+      "bytes": 376922,
+      "sha256": "953ec527e8084392090bbcfaf1bd1a2935d41b62aa0fecd25f877080a7d1966b"
+    },
+    "media/v040-tractor-sunlit.webp": {
+      "bytes": 227586,
+      "sha256": "2e2aa7c1dc137f4ba88e3cb33725407cf48fd3b499e4308a79c4cb762cfaf5bf"
+    }
+  }
+}

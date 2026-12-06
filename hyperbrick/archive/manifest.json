@@ -1,0 +1,46 @@
+{
+  "evidence/native-cinema-4k60-1s.mp4": {
+    "bytes": 6786115,
+    "sha256": "dbc9a29b035e3bc16e86ed4626f1333b865d05433b6a491a1223916f0cc6de27"
+  },
+  "evidence/native-cinema-results.json": {
+    "bytes": 35996,
+    "sha256": "5621374e83a6948c0964f12dec046ca44b0d3f91ada339004b8039f118c68194"
+  },
+  "evidence/native-farm-4k.png": {
+    "bytes": 779805,
+    "sha256": "c6bba5562be75bc9af33de9a0a4106f17dfd3c7c2d56b9ee6d549db4a5c81da1"
+  },
+  "evidence/native-gpu-results.json": {
+    "bytes": 43028,
+    "sha256": "53dbcf585127c8e5d4c2b8c56a8818ced6a27445946115752007a50924707ff3"
+  },
+  "evidence/native-living-4k/frame-000100.png": {
+    "bytes": 1545379,
+    "sha256": "8cc74b86d4d6035979e0b627e6544aa4a29a06d76bb52757f5e91bcfbaee478a"
+  },
+  "evidence/native-living-4k/independent-qc.json": {
+    "bytes": 4185,
+    "sha256": "d693b62fdba273541aab445dbedf3a6bacaf0183c35acf9c4239146a4d933b4f"
+  },
+  "evidence/native-living-4k/living-field-offline-4k-review.mp4": {
+    "bytes": 21007434,
+    "sha256": "214d429e1aba243dd8f8adab453e897df41b682c37f61be1155543f59b51a62d"
+  },
+  "evidence/native-living-4k/publication.json": {
+    "bytes": 3974,
+    "sha256": "a792b9bb1d5fe3352a234a1c6af94cec9348a22ad0ec717cd0cde5d13ea7e2a2"
+  },
+  "evidence/native-living-smoke/frame-000100.png": {
+    "bytes": 68519,
+    "sha256": "8a3f7cc17b1312cf3b324ad8f19c80c06c9c7c80e77ca2c00fd1fd82271c2298"
+  },
+  "evidence/native-living-smoke/independent-qc.json": {
+    "bytes": 4148,
+    "sha256": "0d242d43fdf64e5f622469c90a9428e19d87c90d1a599570b455dd922e20b85a"
+  },
+  "evidence/native-living-smoke/living-field.mp4": {
+    "bytes": 2663807,
+    "sha256": "7413e032682a6ae8b6a19f775b6ed916169be696af7d47e87b61fead168e95df"
+  }
+}

@@ -1,0 +1,26 @@
+const ready=(async()=>{const response=await fetch(new URL('./hyperbrick_core.wasm',import.meta.url));if(!response.ok)throw Error('Compiled Rust reference could not be loaded');const{instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});return instance.exports;})().then(api=>({api}),error=>({error}));
+let sequence=Promise.resolve();
+self.onmessage=event=>{const message=event.data;sequence=sequence.then(async()=>{
+ const{id,type}=message;try{const initialization=await ready;if(initialization.error)throw initialization.error;const a=initialization.api;const upload=buffer=>{if(!a.core_ref_resize_input(buffer.byteLength))throw Error('CPU reference transfer limit exceeded');new Uint8Array(a.memory.buffer,a.core_ref_input_ptr(),buffer.byteLength).set(new Uint8Array(buffer));};
+ if(type==='init'){self.postMessage({id,result:{ready:true,backend:'Rust CPU reference'}});return;}
+ if(type==='world'){upload(message.bytes);if(!a.core_ref_upload())throw Error('Rust rejected the derived reference snapshot');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='debris'){upload(message.bytes);if(!a.core_ref_debris(message.count))throw Error('Rust rejected the visual debris records');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='plants'){upload(message.bytes);if(!a.core_ref_plants(message.count,...message.bounds,message.patch?1:0))throw Error('Rust rejected exact plant boxes');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='props'){upload(message.bytes);if(!a.core_ref_props(message.count))throw Error('Rust rejected presentation props');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='fieldClear'){a.core_ref_field_clear?.();self.postMessage({id,result:{cleared:true}});return;}
+ if(type==='field'){if(message.templates){upload(message.templates);if(!a.core_ref_plant_templates?.(message.templates.byteLength/4))throw Error('Rust rejected canonical botanical templates');}upload(message.bytes);if(!a.core_ref_field?.(...message.origin,...message.dims,message.side,message.full?1:0))throw Error('Rust rejected canonical plant descriptors');upload(message.exceptions);if(!a.core_ref_field_exceptions(message.count,...message.bounds,message.full?0:1))throw Error('Rust rejected exact edited plant exceptions');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='fieldNear'){upload(message.bytes);if(!a.core_ref_field_near(message.count))throw Error('Rust rejected the exact-plant residency mask');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='structures'){upload(message.bytes);if(!a.core_ref_structures?.(message.count,...message.bounds,message.patch?1:0))throw Error('Rust rejected exact protected structure boxes');self.postMessage({id,result:{uploaded:true}});return;}
+ if(type==='groundClear'){a.core_ref_ground_clear?.();self.postMessage({id,result:{cleared:true}});return;}
+ if(type==='ground'){
+  if(!a.core_ref_ground_ready||!Array.isArray(message.lengths)||message.lengths.length!==6||!Array.isArray(message.parts))throw Error('Exact-ground reference upload ABI is unavailable or malformed.');
+  a.core_ref_ground_ready(0);if(message.full)a.core_ref_ground_clear();
+  for(let kind=0;kind<6;kind++){const count=message.lengths[kind];if(!Number.isInteger(count)||count<1||!a.core_ref_ground_resize(kind,count))throw Error('Rust rejected the bounded ground buffer layout.');}
+  for(const part of message.parts){if(!Number.isInteger(part.kind)||part.kind<0||part.kind>=6||!Number.isInteger(part.offset)||part.offset<0||!(part.bytes instanceof ArrayBuffer)||part.bytes.byteLength%4||part.bytes.byteLength>16*1024*1024||part.offset+part.bytes.byteLength/4>message.lengths[part.kind])throw Error('Ground reference range lies outside its admitted buffer.');upload(part.bytes);if(!a.core_ref_ground_write(part.kind,part.offset,part.bytes.byteLength/4))throw Error('Rust rejected an exact-ground range.');}
+  if(!a.core_ref_ground_ready(1))throw Error('Rust rejected the completed exact-ground representation.');self.postMessage({id,result:{uploaded:true}});return;
+ }
+ if(type==='render'){new Float32Array(a.memory.buffer,a.core_ref_params_ptr(),32).set(new Float32Array(message.params));const started=performance.now();if(!a.core_ref_render(message.width,message.height))throw Error('Rust reference render rejected dimensions or camera');const pixels=new Uint8Array(a.memory.buffer,a.core_ref_pixels_ptr(),a.core_ref_pixels_len()).slice();self.postMessage({id,result:{pixels:pixels.buffer,width:message.width,height:message.height,renderMs:performance.now()-started,memoryBytes:a.memory.buffer.byteLength}},[pixels.buffer]);return;}
+ if(type==='probe'||type==='groundProbe'){upload(message.bytes);const probe=type==='groundProbe'?a.core_ref_ground_probe:a.core_ref_probe;if(!probe?.(message.count,message.mode,message.maxSteps))throw Error('Rust reference rejected ray batch');const hits=new Float32Array(a.memory.buffer,a.core_ref_probe_ptr(),message.count*12).slice();self.postMessage({id,result:{bytes:hits.buffer}},[hits.buffer]);return;}
+ throw Error('Unknown CPU reference request');
+ }catch(error){self.postMessage({id:message.id,error:String(error?.message||error)});}
+});};

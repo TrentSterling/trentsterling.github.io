@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "editorialSha256": "506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a",
+  "source": "HYPERBRICK_DEVLOG.md",
+  "deploymentStatus": "local build; Site publication requires authorized deployment",
+  "files": {
+    "index.html": {
+      "bytes": 9521,
+      "sha256": "24bd558119a5fe5e084751128b2462313bcc2aa8d95b7e325ed9c15e46437c4c"
+    },
+    "devlog.md": {
+      "bytes": 7583,
+      "sha256": "506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a"
+    },
+    "history/506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a.md": {
+      "bytes": 7583,
+      "sha256": "506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a"
+    },
+    "media/v040-farm-overview.webp": {
+      "bytes": 376922,
+      "sha256": "953ec527e8084392090bbcfaf1bd1a2935d41b62aa0fecd25f877080a7d1966b"
+    },
+    "media/v040-tractor-sunlit.webp": {
+      "bytes": 227586,
+      "sha256": "2e2aa7c1dc137f4ba88e3cb33725407cf48fd3b499e4308a79c4cb762cfaf5bf"
+    },
+    "history/506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a.json": {
+      "bytes": 554,
+      "sha256": "fb5259974de6e52d87317d31e10a537ed9fcce3d2efbf37471b724250c19c24e"
+    }
+  }
+}
