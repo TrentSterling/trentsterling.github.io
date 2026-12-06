@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const diagnostics = window.__dm = {
-  version: '0.0.3', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.4', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
