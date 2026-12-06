@@ -4,7 +4,7 @@ precision highp float;
 precision highp int;
 layout(location=0) in uvec4 data;
 layout(location=1) in uint corner;
-uniform vec4 cam[5];
+uniform vec4 cam[8];
 out vec3 color;
 flat out uint slab;
 out vec3 worldPosition;
@@ -19,7 +19,7 @@ void main() {
   if (dir < 2u) offset = vec3(0,ext.x,ext.y);
   else if (dir < 4u) offset = vec3(ext.x,0,ext.y);
   vec3 world = (origin + offset) * 0.0625;
-  if ((data.w & 32u) != 0u) world += cam[4].xyz;
+  if ((data.w & 32u) != 0u) { vec4 p=vec4(world,1); world=vec3(dot(cam[5],p),dot(cam[6],p),dot(cam[7],p))+cam[4].xyz; }
   vec3 relative = world - cam[3].xyz;
   float depth = 0.4 + dot(relative,cam[2].xyz)/128.0;
   gl_Position = vec4(dot(relative,cam[0].xyz)*cam[0].w,dot(relative,cam[1].xyz)*cam[1].w,depth*2.0-1.0,1.0);
@@ -31,7 +31,7 @@ void main() {
 const fragmentSource = `#version 300 es
 precision highp float;
 precision highp int;
-uniform vec4 cam[5];
+uniform vec4 cam[8];
 in vec3 color;
 flat in uint slab;
 in vec3 worldPosition;

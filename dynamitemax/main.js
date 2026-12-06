@@ -1,8 +1,9 @@
 const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
+const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.8', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.9', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
@@ -26,7 +27,7 @@ function updateDetails() {
     `Mesh: ${(d.quads || 0).toLocaleString()} quads`,
     `BOOM: ${d.boom?.[0]||0} blasts / ${d.fragments||0} active fragments / ${d.boom?.[5]||0} queued material cells / ${d.boom?.[6]||0} settled`,
     `Rust module: ${kb(d.wasmBytes)} raw`,
-    `HTTP bodies (${d.transfer?.entryCount || 0}/${d.transfer?.expectedEntryCount || 4} entries): ${kb(d.transfer?.decodedBodyBytes)} decoded · ${kb(d.transfer?.encodedBodyBytes)} encoded`,
+    `HTTP bodies (${d.transfer?.entryCount || 0}/${d.transfer?.expectedEntryCount || 5} entries): ${kb(d.transfer?.decodedBodyBytes)} decoded · ${kb(d.transfer?.encodedBodyBytes)} encoded`,
     `HTTP transfer incl. headers: ${kb(d.transfer?.transferBytes)}; zero can mean cache/unavailable`,
     `WASM linear memory: ${kb(d.wasmMemoryBytes)}`,
     `Terrain arena: ${kb(d.terrainBytes)}`,
@@ -69,7 +70,7 @@ function fail(error) {
   console.error(error);
 }
 const shader = `
-struct Camera { right: vec4f, up: vec4f, forward: vec4f, focus: vec4f, actor: vec4f }
+struct Camera { right: vec4f, up: vec4f, forward: vec4f, focus: vec4f, actor: vec4f, poseX: vec4f, poseY: vec4f, poseZ: vec4f }
 @group(0) @binding(0) var<uniform> cam: Camera;
 struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @location(1) @interpolate(flat) slab: u32, @location(2) world: vec3f, @location(3) @interpolate(flat) actor: u32 }
 @vertex fn vertex(@builtin(vertex_index) vi: u32, @location(0) data: vec4u) -> Output {
@@ -81,7 +82,7 @@ struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @
   if (dir < 2u) { offset = vec3f(0,ext.x,ext.y); }
   else if (dir < 4u) { offset = vec3f(ext.x,0,ext.y); }
   var world = (origin + offset) * 0.0625;
-  if ((data.w & 32u) != 0u) { world += cam.actor.xyz; }
+  if ((data.w & 32u) != 0u) { let p = vec4f(world,1); world = vec3f(dot(cam.poseX,p),dot(cam.poseY,p),dot(cam.poseZ,p)) + cam.actor.xyz; }
   let relative = world - cam.focus.xyz;
   var out: Output;
   out.position = vec4f(dot(relative,cam.right.xyz)*cam.right.w, dot(relative,cam.up.xyz)*cam.up.w, 0.4 + dot(relative,cam.forward.xyz)/128.0, 1);
@@ -162,6 +163,7 @@ function observeRoom() {
   }
 }
 function clearMovementInput() {
+  poseState.lastAcceptedThrowTick = -Infinity;
   heldKeys.clear(); touchDirections.clear(); throwQueued=false; gamepadThrowDown=false; jumpQueued = false; gamepadAxis = 0; gamepadJumpDown = false;
   simAccumulator = 0; simPrevious = 0;
   for (const button of document.querySelectorAll('[data-move]')) button.setAttribute('aria-pressed', 'false');
@@ -179,7 +181,11 @@ function advancePlayer(now) {
   let steps = 0;
   while (simAccumulator >= SIM_STEP && steps < 5) {
     playerCore.player_tick(movementAxis(), jumpQueued ? 1 : 0);
-    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
+    const poseTick=playerCore.player_state(5), poseVX=playerCore.player_state(2);
+    if(poseTick<poseState.ticks)poseState.lastAcceptedThrowTick=-Infinity;
+    poseState.ticks=poseTick;
+    if(Math.abs(poseVX)>.05)poseState.facing=Math.sign(poseVX);
+    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
     playerCore.boom_tick?.();
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
   }
@@ -228,7 +234,7 @@ function armAudio() {
   audio?.resume?.();
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
-function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
+function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); poseState.facing=1; clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
 $('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
 $('throw').onclick=e=>{if(e.detail===0)queueThrow();};
 $('reset-world').onclick=resetWorld;
@@ -341,11 +347,11 @@ function captureTransfer() {
   if (navigation) selected.set('index.html', navigation);
   for (const entry of performance.getEntriesByType('resource')) {
     const url = new URL(entry.name, location.href), name = url.pathname.split('/').pop();
-    if (url.origin === location.origin && ['style.css', 'main.js', 'core.wasm', 'webgl2.js', 'software.js'].includes(name)) selected.set(name, entry);
+    if (url.origin === location.origin && ['style.css', 'main.js', 'actor-pose.js', 'core.wasm', 'webgl2.js', 'software.js'].includes(name)) selected.set(name, entry);
   }
   const files = [...selected].map(([name, entry]) => ({ name, encodedBodySize: entry.encodedBodySize || 0, decodedBodySize: entry.decodedBodySize || 0, transferSize: entry.transferSize || 0 }));
   diagnostics.transfer = {
-    files, entryCount: files.length, expectedEntryCount: diagnostics.renderer === 'WebGPU' ? 4 : 5,
+    files, entryCount: files.length, expectedEntryCount: diagnostics.renderer === 'WebGPU' ? 5 : 6,
     encodedBodyBytes: files.reduce((sum, file) => sum + file.encodedBodySize, 0),
     decodedBodyBytes: files.reduce((sum, file) => sum + file.decodedBodySize, 0),
     transferBytes: files.reduce((sum, file) => sum + file.transferSize, 0),
@@ -383,7 +389,7 @@ async function createWebGPU(adapter, core, count) {
   vertices = device.createBuffer({ size: (core.stat(13)+core.effects_capacity()) * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
   diagnostics.gpuMeshBytes = count * 16;
   device.queue.writeBuffer(vertices, 0, core.memory.buffer, core.mesh_ptr(), count * 16);
-  uniform = device.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  uniform = device.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniform } }] });
   return {
     maxDimension: device.limits.maxTextureDimension2D,
@@ -408,6 +414,8 @@ async function createWebGPU(adapter, core, count) {
 }
 async function start() {
   const began = performance.now();
+  const { actorPose } = await import('./actor-pose.js');
+  const poseEnabled = new URLSearchParams(location.search).get('pose') !== 'static';
   const requested = new URLSearchParams(location.search).get('renderer');
   const foregroundReveal = new URLSearchParams(location.search).get('occlusion') !== 'solid';
   diagnostics.foregroundReveal = { enabled: foregroundReveal, mode: 'foreground-dither', radiusMetres: [.75,1.15], retainedPixelFraction: .25, changesCollision: false };
@@ -459,7 +467,7 @@ async function start() {
   diagnostics.gpuMeshBytes = diagnostics.software ? 0 : count * 16;
   diagnostics.drawCalls = diagnostics.software ? 0 : 1;
   captureTransfer();
-  const data = new Float32Array(20), playerState = new Float32Array(9);
+  const data = new Float32Array(32), playerState = new Float32Array(9);
   let width = 0, height = 0, resizePending = true;
   resizeObserver = new ResizeObserver(() => { resizePending = true; }); resizeObserver.observe(canvas);
   const resize = () => {
@@ -504,6 +512,9 @@ async function start() {
     viewScale = 2 / (scale * canvas.clientHeight);
     data.set([cy, 0, -sy, scale / aspect, sy * sp, cp, cy * sp, scale, sy * cp, -sp, cy * cp, 0, worldWidth / 2 + camera.panX, worldHeight / 2 + camera.panY, 1.5, mask]);
     for (let i = 0; i < 9; i++) playerState[i] = core.player_state(i);
+    const pose = actorPose({ ...poseState, ticks:playerState[5], vx:playerState[2], grounded:!!playerState[4], enabled:poseEnabled });
+    data.set(pose.rows,20);
+    diagnostics.actorPose = { ...poseState, ticks:playerState[5], enabled:poseEnabled, mode:pose.mode, rows:pose.rows };
     data[11] = height;
     data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = foregroundReveal ? 1 : 0;
     Object.assign(diagnostics.player, { x: playerState[0], feetY: playerState[1], vx: playerState[2], vy: playerState[3], grounded: !!playerState[4], ticks: playerState[5] });

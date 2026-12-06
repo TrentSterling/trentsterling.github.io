@@ -348,6 +348,42 @@
         }
       ],
       "links": []
+    },
+    {
+      "id": "max-leans-into-it",
+      "date": "2026-12-06",
+      "kind": "release",
+      "version": "0.0.9",
+      "title": "Max leans into it",
+      "body": [
+        "Max had been sliding through the temple as a rigid voxel model. This experiment adds a small turn and lean while moving, a restrained airborne stretch, and a short lean when Rust accepts a throw. Rejected throws do not replay the gesture. The developer lab keeps the original static presentation for comparison.",
+        "The existing model contains 118 merged quads, including faces crossing potential joints. A shared whole-body affine pose keeps those faces continuous without rebuilding Max or changing his collision. This is presentation feedback, not articulated walking or throwing animation.",
+        "Actual WebGPU, WebGL2 and CPU browser runs used the same keyboard sequence. Every recorded simulation tick, terrain checkpoint and material ledger matched between static and posed runs. Idle and settled images matched exactly; run, jump and throw captures changed. The existing nine foreground visibility comparisons still pass.",
+        "The first animation harness attempt tried to click Reset Max while its Camera panel was closed. That failed receipt is retained; opening the panel normally let the real reset checks run. Safe recovery preserves throw direction, temple reset restores it, and losing focus clears the throw pulse.",
+        "The visual result remains subtle and needs fresh-player feedback. Physical tablet and controller testing, human enjoyment, the full adventure and Library master synchronization remain pending. No additional progression system is enabled by this release."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/actor-v009-static.png",
+          "alt": "Actual WebGPU Golden Room at the same accepted throw tick with static character presentation",
+          "label": "Actual runtime: static throw pose, identical simulation tick",
+          "type": "runtime",
+          "provenance": "Local v0.0.9 candidate, real keyboard input with exact simulation-step gating; reports/animation-v009-reset-visible/receipt.json; SHA256 8e23e4d1da540dd3e5d8384b183f57bece158e66798342e05e723d7302cea629"
+        },
+        {
+          "src": "assets/actor-v009-animated.png",
+          "alt": "Actual WebGPU Golden Room at the same accepted throw tick with animated character presentation",
+          "label": "Actual runtime: animated throw pose, identical simulation tick",
+          "type": "runtime",
+          "provenance": "Local v0.0.9 candidate, real keyboard input with exact simulation-step gating; reports/animation-v009-reset-visible/receipt.json; SHA256 4d6b6b9fd410f949487cdf278201b1117e7ac9a52669b1a716a8a1b4626e2d53"
+        }
+      ],
+      "links": [
+        {
+          "label": "Try the static comparison in the lab",
+          "url": "https://tront.xyz/dynamitemax/lab/"
+        }
+      ]
     }
   ],
   "snapshot": {

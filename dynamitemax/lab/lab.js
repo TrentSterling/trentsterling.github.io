@@ -4,9 +4,10 @@ const state=$('run-state');
 function game(){return frame.contentWindow;}
 function key(code,down){const w=game();w.dispatchEvent(new w.KeyboardEvent(down?'keydown':'keyup',{code,key:code==='Space'?' ':code.replace('Key','').toLowerCase(),bubbles:true}));if(down)held.add(code);else held.delete(code);}
 function stop(message='Stopped.'){launchToken++;for(const code of [...held])key(code,false);run=null;state.textContent=message;}
-function load(){stop('Loading renderer.');frame.src=`../?renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}`;}
+function load(){stop('Loading renderer.');frame.src=`../?renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}&pose=${encodeURIComponent($('pose').value)}`;}
 $('renderer').onchange=load;
 $('occlusion').onchange=load;
+$('pose').onchange=load;
 $('stop').onclick=()=>stop();
 $('reset').onclick=()=>{stop();const d=game().document;const reset=d.getElementById('reset-world')||d.getElementById('reset-temple');if(reset){reset.click();state.textContent='World reset requested.';}else{frame.src=frame.src;state.textContent='Reloading original world.';}};
 const views={golden:[-12,14,1],front:[0,0,1],depth:[-35,28,1],close:[-12,14,1.65]};
@@ -45,7 +46,7 @@ function sample(now){
     }
     if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,completedSequence:lastSequence,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
       const boom=d.boom||d.destruction||{};
-      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
+      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,actorPose:d.actorPose,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
       if(!run && state.textContent==='Loading renderer.'&&d.ready)state.textContent='Ready. Choose a controlled view or action sequence.';
     }
   }
