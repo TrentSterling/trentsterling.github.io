@@ -450,6 +450,43 @@
           "url": "https://tront.xyz/dynamitemax/lab/"
         }
       ]
+    },
+    {
+      "id": "watch-the-fuse",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Watch the fuse",
+      "summary": "A shrinking fuse follows the actual simulation timer, including accelerated chain reactions.",
+      "body": [
+        "The previous dynamite had a fixed blinking voxel. The new cord visibly shortens through four lengths and ends in a bright pulsing tip. A dark band improves the red stick silhouette without enlarging its body. The existing Rust fuse value drives the mesh directly; no second timer predicts the explosion.",
+        "Every remaining fuse value from 66 through zero passes the native geometry check. Normal detonation still occurs on tick 66, and a chain reaction immediately produces the final two-tick stub. A 900-tick paired replay matches the previous release player, bombs, terrain and material ledger exactly. Full release regression and 18,000-tick destruction also pass.",
+        "The first rightward browser capture revealed a useful limitation: gallery architecture hides the cord during parts of the throw. Changed body pixels alone cannot establish fuse readability. A leftward throw through the open arch shows all cord and tip pixels at the sampled middle and final states in WebGPU, WebGL2 and CPU, including a synthetic portrait layout. This does not qualify a physical tablet or every possible trajectory.",
+        "The harness initially allowed browser startup to reset Max after the injected left step. That reset-affected receipt is preserved and superseded. The corrected comparison retains the ordinary step and throw, and checks exact simulation state plus a separately labeled cord-only visibility reference.",
+        "An independent bound also reduced memory: a four-cell occupancy line has at most four exposed transitions. Exhausting all 16 patterns bounds each 4-cubed rubble parcel to 192 exposed faces. The maximum 192 checkerboard parcels and 16 bombs exactly fill the new effect arena. Its allocation shrinks by 585,216 bytes; total WASM memory is now 10 MiB.",
+        "Fresh-player preference, physical tablet and Xbox testing, the full adventure and Library-master synchronization remain pending. The cue is implemented and tested; whether it makes throws more satisfying still needs human play."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/fuse-v012-44.png",
+          "alt": "Actual WebGPU dynamite detail with three-cell fuse, 44 ticks remaining",
+          "label": "Actual runtime: three-cell fuse, 44 ticks remaining",
+          "type": "runtime",
+          "provenance": "Controlled ordinary left-facing throw, zoom3 camera centered on bomb; reports/fuse-left-v012-noreset/receipt.json; SHA256 fb8ff397cfa4b69b1dec6fcfb1b40e8a9f2afc04760297d01a296ef5f067d9b1"
+        },
+        {
+          "src": "assets/fuse-v012-2.png",
+          "alt": "Actual WebGPU dynamite detail with final fuse stub, 2 ticks remaining",
+          "label": "Actual runtime: final fuse stub, 2 ticks remaining",
+          "type": "runtime",
+          "provenance": "Controlled ordinary left-facing throw, zoom3 camera centered on bomb; reports/fuse-left-v012-noreset/receipt.json; SHA256 8875af551cf8b19388c360588ce73e24cbf2edc432943e3767b6cb31617c5a34"
+        }
+      ],
+      "links": [
+        {
+          "label": "Try the Golden Room",
+          "url": "https://tront.xyz/dynamitemax/"
+        }
+      ]
     }
   ],
   "snapshot": {
