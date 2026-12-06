@@ -1,9 +1,10 @@
 const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
+const miningMode = !new URLSearchParams(location.search).has('lab') && new URLSearchParams(location.search).get('scene') !== 'expedition';
 const camera = { yaw: -4, pitch: 8, zoom: 1.25, panX: 2, panY: -1.6 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.1.0', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.2.0', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, impactEvents:0, scheduledImpacts:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
@@ -129,13 +130,26 @@ for (const button of slabButtons) button.onclick = () => {
   diagnostics.visibleSlabs = mask & 7;
 };
 function resetCamera() {
-  Object.assign(camera, { yaw: -4, pitch: 8, zoom: 1.25, panX: 2, panY: -1.6 });
+  Object.assign(camera, miningMode?{yaw:0,pitch:3,zoom:.9,panX:0,panY:.6}:{ yaw: -4, pitch: 8, zoom: 1.25, panX: 2, panY: -1.6 });
   mask = 15; diagnostics.visibleSlabs = 7;
   for (const b of slabButtons) b.setAttribute('aria-pressed', 'true');
   syncControls();
 }
 $('reset').onclick = () => { resetCamera(); canvas.focus({ preventScroll: true }); inputFocused = true; };
 let sandbox=false;
+let miningDig=false,miningDown=false,miningRecall=false,miningBuy=false,padDig=false,padAimY=0,padRecallDown=false,padBuyDown=false,lastMineEvent=0;
+let miningToast='', miningToastUntil=0;
+function mineAction(kind){ if(kind==='recall')miningRecall=true;if(kind==='buy')miningBuy=true;inputFocused=true;canvas.focus({preventScroll:true});armAudio(); }
+for(const [id,down] of [['dig',false],['dig-down',true]]) {
+ const button=$(id);button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);miningDig=true;miningDown=down;inputFocused=true;armAudio();});
+ for(const name of ['pointerup','pointercancel','lostpointercapture','blur'])button.addEventListener(name,()=>{miningDig=false;miningDown=false;});
+ button.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();miningDig=true;miningDown=down;inputFocused=true;}});
+ button.addEventListener('keyup',()=>{miningDig=false;miningDown=false;});
+}
+$('recall').onclick=()=>mineAction('recall');$('upgrade').onclick=()=>mineAction('buy');
+for(const id of ['dig','dig-down','recall','upgrade','mining-status'])$(id).hidden=!miningMode;
+
+$('mode').hidden=miningMode;
 $('mode').onclick=()=>{sandbox=!sandbox;$('mode').textContent=sandbox?'Play expedition':'Sandbox';canvas.focus({preventScroll:true});inputFocused=true;};
 const heldKeys = new Set(), touchDirections = new Map();
 const SIM_STEP = 1 / 60;
@@ -162,6 +176,7 @@ function observeRoom() {
 function clearMovementInput() {
   stopAudio();
   poseState.lastAcceptedThrowTick = -Infinity;
+  miningDig=miningDown=miningRecall=miningBuy=padDig=false;padAimY=0;padRecallDown=padBuyDown=false;
   heldKeys.clear(); touchDirections.clear(); throwQueued=false; gamepadThrowDown=false; jumpQueued = false; gamepadAxis = 0; gamepadJumpDown = false;
   simAccumulator = 0; simPrevious = 0;
   for (const button of document.querySelectorAll('[data-move]')) button.setAttribute('aria-pressed', 'false');
@@ -181,6 +196,12 @@ function advancePlayer(now) {
     const command = labReplay ? labReplay.before([movementAxis(), jumpQueued ? 1 : 0, throwQueued ? 1 : 0]) : [movementAxis(), jumpQueued ? 1 : 0, throwQueued ? 1 : 0];
     if (!command) { simAccumulator = 0; return; }
     playerCore.player_tick(command[0], command[1]);
+    if(miningMode){
+      const ay=miningDown||heldKeys.has('KeyS')||heldKeys.has('ArrowDown')||padAimY>.5?-1:heldKeys.has('KeyW')||heldKeys.has('ArrowUp')||padAimY<-.5?1:0;
+      const ax=ay?0:(Math.abs(command[0])>.1?Math.sign(command[0]):poseState.facing);
+      playerCore.mining_tick((miningDig||padDig||heldKeys.has('KeyF')?1:0)|(miningRecall?2:0)|(miningBuy?4:0),ax,ay);
+      miningRecall=miningBuy=false;
+    }
     const poseTick=playerCore.player_state(5), poseVX=playerCore.player_state(2);
     if(poseTick<poseState.ticks)poseState.lastAcceptedThrowTick=-Infinity;
     poseState.ticks=poseTick;
@@ -199,13 +220,16 @@ function advancePlayer(now) {
     diagnostics.simulationDroppedSeconds += discarded; simAccumulator %= SIM_STEP;
   }
 }
-const moveKeys = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyG', 'KeyR']);
+const moveKeys = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyG', 'KeyR', 'KeyF', 'KeyE', 'KeyU', 'KeyS', 'KeyW', 'ArrowUp', 'ArrowDown']);
 window.addEventListener('keydown', event => {
   if (!moveKeys.has(event.code) || event.target.closest?.('input,select,textarea,[contenteditable="true"]')) return;
   if (event.code === 'Space' && event.target.closest?.('button')) return;
   event.preventDefault(); inputFocused = true;
   if (event.code === 'Space' && !heldKeys.has(event.code)) jumpQueued = true;
   if(event.code==='KeyG' && !heldKeys.has(event.code)) queueThrow();
+  if(miningMode&&event.code==='KeyE'&&!heldKeys.has(event.code))mineAction('recall');
+  if(miningMode&&event.code==='KeyU'&&!heldKeys.has(event.code))mineAction('buy');
+  if(miningMode&&event.code==='KeyF')armAudio();
   if(event.code==='KeyR' && !heldKeys.has(event.code)) resetWorld();
   heldKeys.add(event.code);
 });
@@ -234,7 +258,7 @@ for (const button of document.querySelectorAll('[data-move]')) {
 }
 $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inputFocused = true; jumpQueued = true; });
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
-$('reset-max').onclick = () => { labReplay?.cancel(); playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
+$('reset-max').onclick = () => { labReplay?.cancel(); playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;if(miningMode)playerCore?.mining_tick(2,0,0);else playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
 function stopAudio() {
   lastImpactAudio=-Infinity;
   for(const voice of [...soundVoices]) { try {voice.source.stop();} catch {} voice.source.disconnect();voice.gain.disconnect();soundVoices.delete(voice); }
@@ -283,7 +307,7 @@ function impactSound(speed) {
   } catch(error) {audioFailure(error);}
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
-function resetWorld(cancelReplay = true) { if(!playerCore)return; if(cancelReplay)labReplay?.cancel(); roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); poseState.facing=1; clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
+function resetWorld(cancelReplay = true) { if(!playerCore)return; if(cancelReplay)labReplay?.cancel(); roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;if(miningMode)playerCore.mining_start();else playerCore.world_reset(); poseState.facing=1;lastMineEvent=0; clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
 $('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
 $('throw').onclick=e=>{if(e.detail===0)queueThrow();};
 $('reset-world').onclick=resetWorld;
@@ -303,6 +327,7 @@ function stickAxis(value = 0) {
 }
 function pollGamepad(dt) {
   const state = diagnostics.gamepad;
+  if(!inputFocused)padDig=false;
   if (!state.supported || !inputFocused) { gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = gamepadWorldResetDown = false; return; }
   let pads;
   try { pads = navigator.getGamepads(); }
@@ -318,15 +343,16 @@ function pollGamepad(dt) {
     gamepadResetDown = gamepadJumpDown = gamepadThrowDown = gamepadWorldResetDown = false;
     const hint = $('controller-hint');
     hint.hidden = !pad;
-    document.querySelector('.play-hint').textContent = pad?.mapping === 'standard' ? 'Xbox: stick move / A jump / X throw / Menu reset temple' : 'Move: A/D or arrows / Jump: Space / Throw: G / Reset: R';
+    document.querySelector('.play-hint').textContent = miningMode?(pad?.mapping==='standard'?'Xbox: stick move/aim / A jump / RB dig / X bomb / B recall / LB upgrade':'A/D move / Space jump / F dig / W/S lift or aim / G bomb / E recall / U upgrade'):pad?.mapping === 'standard' ? 'Xbox: stick move / A jump / X throw / Menu reset temple' : 'Move: A/D or arrows / Jump: Space / Throw: G / Reset: R';
     hint.textContent = pad?.mapping === 'standard' ? 'Xbox: left stick move · A jump · right stick camera · LT/RT zoom · Y reset view' : 'Controller mapping is unavailable for movement.';
     updateDetails();
   }
-  if (!pad || pad.mapping !== 'standard') { gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = gamepadWorldResetDown = false; return; }
+  if (!pad || pad.mapping !== 'standard') { padDig=false;padAimY=0;gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = gamepadWorldResetDown = false; return; }
   const worldReset = !!pad.buttons[9]?.pressed;
   if (worldReset && !gamepadWorldResetDown) { resetWorld(); gamepadWorldResetDown = true; return; }
   gamepadWorldResetDown = worldReset;
   gamepadAxis = stickAxis(pad.axes[0]);
+  if(miningMode){padDig=!!pad.buttons[5]?.pressed;padAimY=pad.axes[1]||0;const recall=!!pad.buttons[1]?.pressed,buy=!!pad.buttons[4]?.pressed;if(recall&&!padRecallDown)miningRecall=true;if(buy&&!padBuyDown)miningBuy=true;padRecallDown=recall;padBuyDown=buy;}
   const throwing=!!pad.buttons[2]?.pressed;if(throwing&&!gamepadThrowDown)queueThrow();gamepadThrowDown=throwing;
   const jump = !!pad.buttons[0]?.pressed;
   if (jump && !gamepadJumpDown) jumpQueued = true;
@@ -349,6 +375,7 @@ const pointerState = () => {
   return p.length > 1 ? { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, distance: Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y) } : { ...p[0], distance: 0 };
 };
 canvas.addEventListener('pointerdown', e => {
+  if(miningMode&&$('camera-controls').hidden){canvas.focus({preventScroll:true});inputFocused=true;return;}
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   gesture = pointerState();
@@ -489,6 +516,7 @@ async function start() {
   if (initStatus !== 0) throw new Error(`Rust terrain initialization failed (${initStatus}).`);
   for (const name of ['player_reset', 'player_tick', 'player_state']) if (typeof core[name] !== 'function') throw new Error(`Rust movement export is missing: ${name}.`);
   playerCore = core; core.player_reset();
+  if(miningMode){core.mining_start();Object.assign(camera,{yaw:0,pitch:3,zoom:.9,panX:0,panY:.6});syncControls();}
   if (new URLSearchParams(location.search).get('lab') === 'replay') {
     const { createReplay } = await import('./lab/replay.js');
     labReplay = window.__dmReplay = await createReplay(core, bytes, () => { resetWorld(false); activeBackend?.invalidate?.(); });
@@ -590,10 +618,24 @@ async function start() {
     data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = foregroundReveal ? 1 : 0;
     Object.assign(diagnostics.player, { x: playerState[0], feetY: playerState[1], vx: playerState[2], vy: playerState[3], grounded: !!playerState[4], ticks: playerState[5] });
     observeRoom();
+    const mine=miningMode?Array.from({length:10},(_,i)=>core.mining_state(i)):null;
+    if(mine)diagnostics.mining={active:mine[0],cargo:mine[1],bank:mine[2],tier:mine[3],delivered:mine[4],won:mine[5],digs:mine[6],collected:mine[7],event:mine[8],serial:mine[9]};
     const mission=core.expedition_state?.()||0; diagnostics.expedition={phase:mission,sandbox};
     const objective=$('objective');
-    const objectiveText=sandbox?'Sandbox / unlimited dynamite':mission===0?'Recover the idol beyond the seal':mission===1?'Idol found. Return to the turquoise doorway.':'Idol recovered! Reset to try another route.';
+    const objectiveText=mine?(mine[5]?'Ancient engine recovered. Expedition complete!':(mine[7]&128)?'Engine secured. Recall to camp to complete the expedition.':mine[3]?'Break through deep rock. Recover the ancient engine.':mine[2]>=30?'Buy the carbide drill at camp (U / Buy drill).':mine[1]>=30?'Haul ready. Recall to sell, then buy the carbide drill.':mine[6]?'Mine copper. Recall to sell. Buy the carbide drill.':'Descend the lift (S / Dig down). Hold F to mine copper.') :sandbox?'Sandbox / unlimited dynamite':mission===0?'Recover the idol beyond the seal':mission===1?'Idol found. Return to the turquoise doorway.':'Idol recovered! Reset to try another route.';
     if(objective.textContent!==objectiveText)objective.textContent=objectiveText;
+    if(mine){
+      const text=`PACK ${mine[1]}  /  BANK ${mine[2]}  /  ${mine[3]?'CARBIDE DRILL':'PICKAXE'}`;
+      if($('mining-status').textContent!==text)$('mining-status').textContent=text;
+      $('upgrade').textContent=mine[3]?'Drill equipped':'Buy drill / 30';
+      $('upgrade').disabled=!!mine[3];
+      if(mine[9]!==lastMineEvent){lastMineEvent=mine[9];
+        const labels={1:'',2:'Ore collected',3:'Ore sold at camp',4:'Carbide drill equipped',5:'Returned to camp',6:'Ancient engine recovered',7:'Hard rock: carbide drill required',8:'Return to camp to upgrade',9:'Sell 30 ore to buy the drill'};
+        if(labels[mine[8]]){miningToast=labels[mine[8]];miningToastUntil=now+2000;}
+        if(audio&&!muted&&audio.state==='running'){try{noiseVoice(.055,mine[8]===1?.018:.035);}catch{}}
+      }
+      $('mining-toast').textContent=now<miningToastUntil?miningToast:'';
+    }
 
     const frameDt=previous?Math.min((now-previous)/1000,.05):0;
     flash=Math.max(0,flash-frameDt);if(flash>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){data[12]+=Math.sin(now*.14)*flash*.16;data[13]+=Math.cos(now*.17)*flash*.10;}
@@ -604,10 +646,16 @@ async function start() {
     for(const p of particles){p.life-=frameDt;p.x+=p.vx*frameDt;p.y+=p.vy*frameDt;p.vy-=14*frameDt;const q=project(p.x,p.y,p.z);paint.globalAlpha=Math.min(1,p.life*2);paint.fillStyle=p.life>.65?'#ffe5a0':'#d59950';paint.fillRect(q[0],q[1],3,3);}
     particles=particles.filter(p=>p.life>0);paint.globalAlpha=1;
     if(flash>0){const q=project(core.boom_state(8)/16,core.boom_state(9)/16,core.boom_state(10)/16);const radius=(.32-flash)*240+8;paint.strokeStyle=`rgba(255,218,142,${flash*2})`;paint.lineWidth=3;paint.beginPath();paint.arc(q[0],q[1],radius,0,Math.PI*2);paint.stroke();}
-    if(!sandbox){
+    if(!sandbox&&!miningMode){
       const target=project(mission===0?17:10.75,mission===0?3.7:2.9,1.35);
       paint.fillStyle=mission===0?'#ffe08a':'#79e5d0';paint.strokeStyle='#122a2e';paint.lineWidth=2;
       paint.beginPath();paint.moveTo(target[0],target[1]-12);paint.lineTo(target[0]+8,target[1]);paint.lineTo(target[0],target[1]+12);paint.lineTo(target[0]-8,target[1]);paint.closePath();paint.fill();paint.stroke();
+    }
+    if(miningMode){
+      const down=miningDown||heldKeys.has('KeyS')||heldKeys.has('ArrowDown')||padAimY>.5,up=heldKeys.has('KeyW')||heldKeys.has('ArrowUp')||padAimY<-.5;
+      const digging=miningDig||padDig||heldKeys.has('KeyF');
+      if(digging){const from=project(playerState[0],playerState[1]+.8,1.1),to=project(playerState[0]+(down||up?0:poseState.facing*.8),playerState[1]+(down?-.25:up?1.95:.8),1.1);paint.strokeStyle='#ffe5a0';paint.lineWidth=3;paint.beginPath();paint.moveTo(from[0],from[1]);paint.lineTo(to[0],to[1]);paint.stroke();paint.fillStyle='#f6c861';paint.fillRect(to[0]-4,to[1]-4,8,8);}
+      const shop=project(4,10.9,1.1);paint.font='bold 12px system-ui';paint.textAlign='center';paint.fillStyle='#9ee7d6';paint.fillText('CAMP / SELL + UPGRADE',shop[0],shop[1]);
     }
     diagnostics.cosmeticParticles=particles.length;
     if (diagnostics.errors.length) return;

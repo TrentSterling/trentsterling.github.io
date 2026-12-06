@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#102b31">
   <meta name="description" content="Explore and demolish a miniature sandstone temple in Dynamite Max.">
-  <title>Dynamite Max / Golden Room</title>
+  <title>Dynamite Max / The Deep Dig</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <canvas id="world" tabindex="0" aria-label="Dynamite Max. Move with A and D or the arrow keys, jump with Space, throw dynamite with G and reset the temple with R. Drag to rotate the camera."></canvas>
   <header>
-    <div class="eyebrow">TRONT / GOLDEN ROOM <span>v0.1.0</span></div>
+    <div class="eyebrow">TRONT / THE DEEP DIG <span>v0.2.0</span></div>
     <h1>DYNAMITE <strong>MAX</strong></h1>
-    <p id="objective" role="status" aria-live="polite">Recover the idol beyond the seal</p>
+    <p id="objective" role="status" aria-live="polite">Mine copper. Return to camp. Upgrade. Dig deeper.</p>
+    <p id="mining-status"></p><p id="mining-toast" role="status" aria-live="polite"></p>
   </header>
   <aside class="performance" aria-label="Renderer measurements">
     <span id="backend-note" hidden></span>
@@ -29,14 +30,18 @@
       <button type="button" data-move="-1" aria-label="Move Max left" aria-pressed="false">Left</button>
       <button type="button" data-move="1" aria-label="Move Max right" aria-pressed="false">Right</button>
       <button type="button" id="jump">Jump</button>
-      <button type="button" id="throw">Throw</button>
-      <button type="button" id="reset-world">Reset Temple</button>
+      <button type="button" id="dig">Dig</button>
+      <button type="button" id="dig-down">Dig down</button>
+      <button type="button" id="throw">Bomb</button>
+      <button type="button" id="recall">Recall / sell</button>
+      <button type="button" id="upgrade">Buy drill / 30</button>
+      <button type="button" id="reset-world">New expedition</button>
 
 
       <button type="button" id="mode">Sandbox</button>
       <button type="button" id="camera-toggle" aria-expanded="false" aria-controls="camera-controls">Camera</button>
     </div>
-    <p class="play-hint">Move: A/D or arrow keys <span>·</span> Jump: Space <span>·</span> Throw: G / Xbox X / Reset: R</p>
+    <p class="play-hint">A/D move / Space jump / F dig / W/S lift or aim / G bomb / E recall / U upgrade</p>
     <div id="camera-controls" hidden>
     <div class="slab-row">
       <span class="depth">3 m depth</span>

@@ -33,3 +33,7 @@ footer:has(#camera-controls:not([hidden])) .archive-links{display:flex}
 
 /* Expedition objective stays readable while the world carries the detail. */
 #objective{display:block;max-width:340px;color:#ffe1a2;font-size:14px;line-height:1.45;margin-top:12px}header h1{font-size:clamp(1.2rem,2vw,1.9rem)}@media(max-width:600px){#objective{max-width:220px;font-size:12px}}
+
+#mining-status{font:600 12px monospace;letter-spacing:.08em;color:#91ddce}#mining-toast{font-size:14px;color:#ffe6a5;min-height:1.3em}#dig,#dig-down{background:#287d75}#upgrade{border-color:#d1a84d}button:disabled{opacity:.6} .play-controls{flex-wrap:wrap;justify-content:center} [hidden]{display:none!important}
+
+@media(max-width:600px){#mining-status{display:block;font-size:10px;margin-top:5px}#mining-toast{display:block;font-size:12px}.play-hint{white-space:normal;max-width:440px}#objective{max-width:260px}}
