@@ -799,6 +799,28 @@
           "provenance": "reports/browser-local-controller-reset/verification.json; synthetic Gamepad API"
         }
       ]
+    },
+    {
+      "id": "gameplay-first-rebuild",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Rebuild the room around play",
+      "summary": "Player feedback rejected the diorama as hard to play. The new room has an unobstructed lane and a retrieve-and-return expedition.",
+      "body": [
+        "Trent played v0.0.23 and reported that it was not very playable. The screenshot showed Max behind a noisy visibility oval in a fractured facade. Technical tests had not established a good game. This rebuild keeps the Rust/WASM simulation and replaces the authored room and default presentation.",
+        "The new loop starts at a turquoise doorway, crosses a destructible sandstone seal, reaches an idol shrine and returns home. Foreground decoration stays below the walking lane; the reveal oval is disabled by default. Rust tracks the objective. Sandbox remains available without the objective overlay.",
+        "Initial tests found real design failures: bombs rebounded too far from the wall, the blast created an awkward pit, deferred rubble rebuilt the breach, and overhead scaffolding caught Max above the exit. The candidate lowers the throw arc and wall rebound, gives the first crossing a permanent footing, ejects deferred fragments, requires support beneath settled debris, and removes the overhead route. Materials remain accounted for.",
+        "The native ordinary-input recording reaches the idol and returns without a reset, checking body collision, accounting, bedrock, exact reset and deterministic replay. Actual browser keyboard runs validate the loop separately. This is an implemented small expedition, not proof of human enjoyment, the complete planned adventure or physical-device qualification."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/gameplay-v010.png",
+          "alt": "Actual rebuilt room with Max clearly visible, a sandstone seal and the idol shrine",
+          "label": "Actual gameplay-first candidate",
+          "type": "runtime",
+          "provenance": "reports/browser-local-expedition-candidate/verification.json"
+        }
+      ]
     }
   ],
   "snapshot": {

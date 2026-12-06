@@ -11,8 +11,9 @@
 <body>
   <canvas id="world" tabindex="0" aria-label="Dynamite Max. Move with A and D or the arrow keys, jump with Space, throw dynamite with G and reset the temple with R. Drag to rotate the camera."></canvas>
   <header>
-    <div class="eyebrow">TRONT / GOLDEN ROOM <span>v0.0.23</span></div>
+    <div class="eyebrow">TRONT / GOLDEN ROOM <span>v0.1.0</span></div>
     <h1>DYNAMITE <strong>MAX</strong></h1>
+    <p id="objective" role="status" aria-live="polite">Recover the idol beyond the seal</p>
   </header>
   <aside class="performance" aria-label="Renderer measurements">
     <span id="backend-note" hidden></span>
@@ -32,6 +33,7 @@
       <button type="button" id="reset-world">Reset Temple</button>
 
 
+      <button type="button" id="mode">Sandbox</button>
       <button type="button" id="camera-toggle" aria-expanded="false" aria-controls="camera-controls">Camera</button>
     </div>
     <p class="play-hint">Move: A/D or arrow keys <span>·</span> Jump: Space <span>·</span> Throw: G / Xbox X / Reset: R</p>

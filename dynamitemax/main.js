@@ -1,9 +1,9 @@
 const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
-const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
+const camera = { yaw: -4, pitch: 8, zoom: 1.25, panX: 2, panY: -1.6 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.23', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.1.0', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, impactEvents:0, scheduledImpacts:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
@@ -129,12 +129,14 @@ for (const button of slabButtons) button.onclick = () => {
   diagnostics.visibleSlabs = mask & 7;
 };
 function resetCamera() {
-  Object.assign(camera, { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 });
+  Object.assign(camera, { yaw: -4, pitch: 8, zoom: 1.25, panX: 2, panY: -1.6 });
   mask = 15; diagnostics.visibleSlabs = 7;
   for (const b of slabButtons) b.setAttribute('aria-pressed', 'true');
   syncControls();
 }
 $('reset').onclick = () => { resetCamera(); canvas.focus({ preventScroll: true }); inputFocused = true; };
+let sandbox=false;
+$('mode').onclick=()=>{sandbox=!sandbox;$('mode').textContent=sandbox?'Play expedition':'Sandbox';canvas.focus({preventScroll:true});inputFocused=true;};
 const heldKeys = new Set(), touchDirections = new Map();
 const SIM_STEP = 1 / 60;
 let throwQueued=false, gamepadThrowDown=false, audio=null, audioMaster=null, muted=false;
@@ -151,23 +153,12 @@ function roomEvent(kind,extra={}) {
   if(playtest.events.length>32)playtest.events.shift();
 }
 function observeRoom() {
-  const p=diagnostics.player;
-  if(roomPreviousX!==null&&roomPreviousX<12.25&&p.x>=12.25){
-    roomApproach=p.feetY>=5?'over':p.feetY<2.0625?'under':'through';
-    roomEvent('breach-plane-crossed',{approach:roomApproach,x:p.x,feetY:p.feetY});
-  }
-  roomPreviousX=p.x;
-  if(!roomArrived&&p.x>=15.875&&p.x<=16.875&&p.feetY>=2.5&&p.feetY<=2.8&&p.grounded){
-    roomArrived=true;roomReturnEligible=true;playtest.galleryEntries++;
-    const approach=roomApproach||'unclassified';
-    if(!playtest.approachesObserved.includes(approach))playtest.approachesObserved.push(approach);
-    roomEvent('gallery-entered',{approach,x:p.x,feetY:p.feetY,blasts:playerCore.boom_state(0)});
-  }
-  if(roomReturnEligible&&p.grounded&&p.x>=10.25&&p.x<=11.25){
-    roomReturnEligible=false;playtest.galleryReturns++;
-    roomEvent('returned-to-courtyard',{x:p.x,feetY:p.feetY});
-  }
+  const phase=playerCore?.expedition_state?.()||0;
+  if(phase===0){roomArrived=false;roomReturnEligible=false;return;}
+  if(phase===1&&!roomArrived){roomArrived=true;roomReturnEligible=true;playtest.galleryEntries++;roomEvent('idol-collected');}
+  if(phase===2&&roomReturnEligible){roomReturnEligible=false;playtest.galleryReturns++;roomEvent('returned-with-idol');}
 }
+
 function clearMovementInput() {
   stopAudio();
   poseState.lastAcceptedThrowTick = -Infinity;
@@ -481,7 +472,7 @@ async function start() {
   const aoEnabled = new URLSearchParams(location.search).get('ao') !== 'off';
   diagnostics.ambientOcclusion = { enabled:aoEnabled, levels:4, strength:.15, nonzeroQuads:0, changesCollision:false };
   const prepareMesh = mesh => {let nonzero=0;for(let i=3;i<mesh.length;i+=4){if(mesh[i]&0xff00)nonzero++;if(!aoEnabled)mesh[i]&=~0xff00;}diagnostics.ambientOcclusion.nonzeroQuads=nonzero;return mesh;};
-  const foregroundReveal = new URLSearchParams(location.search).get('occlusion') !== 'solid';
+  const foregroundReveal = new URLSearchParams(location.search).get('occlusion') === 'reveal';
   diagnostics.foregroundReveal = { enabled: foregroundReveal, mode: 'foreground-dither', radiusMetres: [.75,1.15], retainedPixelFraction: .25, changesCollision: false };
   diagnostics.rendererRequest = ['webgpu', 'webgl2', 'software'].includes(requested) ? requested : 'auto';
   if (!navigator.gpu) diagnostics.adapterAttempts.push({ path: 'WebGPU API', result: 'not exposed' });
@@ -599,6 +590,11 @@ async function start() {
     data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = foregroundReveal ? 1 : 0;
     Object.assign(diagnostics.player, { x: playerState[0], feetY: playerState[1], vx: playerState[2], vy: playerState[3], grounded: !!playerState[4], ticks: playerState[5] });
     observeRoom();
+    const mission=core.expedition_state?.()||0; diagnostics.expedition={phase:mission,sandbox};
+    const objective=$('objective');
+    const objectiveText=sandbox?'Sandbox / unlimited dynamite':mission===0?'Recover the idol beyond the seal':mission===1?'Idol found. Return to the turquoise doorway.':'Idol recovered! Reset to try another route.';
+    if(objective.textContent!==objectiveText)objective.textContent=objectiveText;
+
     const frameDt=previous?Math.min((now-previous)/1000,.05):0;
     flash=Math.max(0,flash-frameDt);if(flash>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){data[12]+=Math.sin(now*.14)*flash*.16;data[13]+=Math.cos(now*.17)*flash*.10;}
     backend.draw(data);
@@ -608,6 +604,11 @@ async function start() {
     for(const p of particles){p.life-=frameDt;p.x+=p.vx*frameDt;p.y+=p.vy*frameDt;p.vy-=14*frameDt;const q=project(p.x,p.y,p.z);paint.globalAlpha=Math.min(1,p.life*2);paint.fillStyle=p.life>.65?'#ffe5a0':'#d59950';paint.fillRect(q[0],q[1],3,3);}
     particles=particles.filter(p=>p.life>0);paint.globalAlpha=1;
     if(flash>0){const q=project(core.boom_state(8)/16,core.boom_state(9)/16,core.boom_state(10)/16);const radius=(.32-flash)*240+8;paint.strokeStyle=`rgba(255,218,142,${flash*2})`;paint.lineWidth=3;paint.beginPath();paint.arc(q[0],q[1],radius,0,Math.PI*2);paint.stroke();}
+    if(!sandbox){
+      const target=project(mission===0?17:10.75,mission===0?3.7:2.9,1.35);
+      paint.fillStyle=mission===0?'#ffe08a':'#79e5d0';paint.strokeStyle='#122a2e';paint.lineWidth=2;
+      paint.beginPath();paint.moveTo(target[0],target[1]-12);paint.lineTo(target[0]+8,target[1]);paint.lineTo(target[0],target[1]+12);paint.lineTo(target[0]-8,target[1]);paint.closePath();paint.fill();paint.stroke();
+    }
     diagnostics.cosmeticParticles=particles.length;
     if (diagnostics.errors.length) return;
     const cpuMs = performance.now() - cpuStart;
