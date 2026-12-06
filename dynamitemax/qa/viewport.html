@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamite Max · Viewport QA</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#07181c;color:#e5ebe7;font:16px/1.4 system-ui,sans-serif}
+  header{padding:14px 18px;border-bottom:1px solid #345055}h1{margin:0;font-size:20px}p{margin:6px 0 10px;color:#b6c9c5}
+  nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button{font:inherit;padding:8px 14px;border:1px solid #526b6e;border-radius:5px;background:#173237;color:inherit;cursor:pointer}
+  button[aria-pressed=true]{background:#d1aa72;border-color:#d1aa72;color:#142225}button:focus-visible{outline:3px solid #8edbd1;outline-offset:2px}output{margin-left:6px}
+  main{padding:16px;overflow:auto}iframe{display:block;width:1440px;height:900px;max-width:none;border:0;background:#07181c}
+</style>
+<header>
+  <h1>Dynamite Max · Functional viewport QA</h1>
+  <p>The actual app runs below using <strong id="renderer-label">software</strong>. CSS viewport sizes do not emulate mobile hardware.</p>
+  <nav aria-label="Test viewport">
+    <button type="button" data-width="1440" data-height="900" aria-pressed="true">Desktop</button>
+    <button type="button" data-width="390" data-height="844" aria-pressed="false">Portrait</button>
+    <button type="button" data-width="1024" data-height="768" aria-pressed="false">Tablet</button>
+    <output id="size" aria-live="polite">1440 × 900 CSS pixels</output>
+  </nav>
+</header>
+<main><iframe id="viewport" title="Actual Dynamite Max application"></iframe></main>
+<script>
+  const frame=document.getElementById('viewport'),buttons=[...document.querySelectorAll('button')];
+  const requested=new URLSearchParams(location.search).get('renderer');
+  const renderer=['software','webgl2','webgpu','auto'].includes(requested)?requested:'software';
+  frame.src=`../index.html?renderer=${renderer}`;
+  document.getElementById('renderer-label').textContent=renderer==='software'?'explicit CPU software rendering':renderer;
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const {width,height}=button.dataset;
+    frame.style.width=`${width}px`;frame.style.height=`${height}px`;
+    document.getElementById('size').value=`${width} × ${height} CSS pixels`;
+    for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===button));
+  });
+</script>
+</html>
