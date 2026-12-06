@@ -729,6 +729,34 @@
           "url": "https://tront.xyz/dynamitemax/"
         }
       ]
+    },
+    {
+      "id": "ask-the-player",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Ask the player",
+      "summary": "A separate playtest page lets people export their own observations, without automatic uploads.",
+      "body": [
+        "Functional checks cannot decide whether the Golden Room is fun. The optional playtest page starts ordinary baseline free play without revealing route solutions. Afterward, initially blank questions ask what the player tried, what surprised or frustrated them, and whether they would choose another room.",
+        "The report downloads locally with self-reported answers, exact loaded WASM identity, version, elapsed wall time and sampled route/retry counters. No name or contact details are requested, and nothing uploads automatically. Counters do not prove intention or distinct solutions, and the report never awards a human-enjoyment or hardware pass.",
+        "Browser tests cover all renderers, local downloads, empty and whitespace-only answers, portrait fit, startup cancellation, reload rejection and failure feedback. The test deliberately selects a person in the form; automation detection still labels its reports automated. All reports generated during verification are fixtures, not player evidence.",
+        "Review caught two useful failures: a delayed navigation could accept an older ready document, and a renderer becoming unready could prevent feedback about the failure itself. The page now binds the new document and permits explicitly labeled failed-session feedback. A synthetic diagnostic failure tests that report path; it is not physical device-loss qualification. Actual fresh-player and physical-device gates remain pending."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/playtest-v021.png",
+          "alt": "Actual portrait browser capture of the optional Golden Room playtest page",
+          "label": "Actual automated portrait capture",
+          "type": "runtime",
+          "provenance": "reports/browser-local-playtest-complete/playtest.json; all submissions automated"
+        }
+      ],
+      "links": [
+        {
+          "label": "Try the room and download your feedback",
+          "url": "https://tront.xyz/dynamitemax/playtest/"
+        }
+      ]
     }
   ],
   "snapshot": {
