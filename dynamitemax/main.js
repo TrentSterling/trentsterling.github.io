@@ -3,7 +3,7 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.17', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.18', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, impactEvents:0, scheduledImpacts:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },

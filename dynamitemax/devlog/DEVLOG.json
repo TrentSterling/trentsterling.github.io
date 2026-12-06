@@ -639,6 +639,33 @@
           "url": "https://tront.xyz/dynamitemax/devlog/assets/bounce-feedback-v017.ogg"
         }
       ]
+    },
+    {
+      "id": "play-the-evidence",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Play the evidence",
+      "summary": "The archive gains a byte-exact playable milestone and its original recording.",
+      "body": [
+        "Historical recordings require their original simulation binary. The archive now preserves the v0.0.14 CI runtime and replay lab with a file-hash manifest, source commit and CI provenance. The historical launcher loads the game only when selected; the current game requests none of those assets.",
+        "The original 181-tick production recording replays to its recorded final terrain, player and material state on WebGPU, WebGL2 and CPU rendering. Journal and museum navigation reach the historical selector. These are automated functional checks, not human enjoyment or physical-device qualification.",
+        "The runtime and lab are preserved byte for byte. Small archive landing pages keep old journal and museum links usable without duplicating the full archive. The current gameplay simulation remains unchanged. The Library master remains inaccessible; this is a reviewed repository snapshot."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/history-selector-v018.png",
+          "alt": "Actual browser showing the historical build launcher and running v0.0.14 room",
+          "label": "Actual historical-build browser capture",
+          "type": "runtime",
+          "provenance": "reports/browser-local-history-selector/history-ui.json; localhost headless desktop browser"
+        }
+      ],
+      "links": [
+        {
+          "label": "Play preserved milestones",
+          "url": "https://tront.xyz/dynamitemax/devlog/builds/"
+        }
+      ]
     }
   ],
   "snapshot": {

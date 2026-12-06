@@ -1,0 +1,63 @@
+{
+  "version": "0.0.14",
+  "sourceCommit": "a098ed1f9e6a1e6c0c3bd5aa3c6b9e44d960cbb8",
+  "ciRun": 47654979155,
+  "provenance": "Byte-exact compiled files from the original successful GitHub Actions artifact. Historical implementation, not the current release.",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 3629,
+      "sha256": "d99ebf3a60b7ea80b3ecf45d84d48cfb7089ada1a6d5f54b4742fa86d8dd4527"
+    },
+    {
+      "path": "main.js",
+      "bytes": 41053,
+      "sha256": "c9e4633408aee7380c886b8d79b616e4cb06c89e10caefd238a163affd2ce3cd"
+    },
+    {
+      "path": "style.css",
+      "bytes": 7579,
+      "sha256": "7070785f91d0225772ba60d1e46d803e6cb0a0cd66a0871ff1688ac643b14e12"
+    },
+    {
+      "path": "actor-pose.js",
+      "bytes": 1377,
+      "sha256": "4172955870b435243fb67b2f7c92604527d8b509bcf9e2c655603b29a3d3374e"
+    },
+    {
+      "path": "core.wasm",
+      "bytes": 30101,
+      "sha256": "471284cde830fe4077748000207a865bb59ddf00cde8bf79c088bfb450b4c7fa"
+    },
+    {
+      "path": "software.js",
+      "bytes": 6971,
+      "sha256": "83fb97373d345ddc5fb25e69f3ac9db7451793b58c63f7d8429b94a651a59ee3"
+    },
+    {
+      "path": "webgl2.js",
+      "bytes": 6582,
+      "sha256": "9fbd13502113c9fd588b55b7410dd42a398677ef7d6061d76e9216d084587b22"
+    },
+    {
+      "path": "lab/index.html",
+      "bytes": 5048,
+      "sha256": "a30af37d3ad677526c87eec3b693225259580cc3cb43c0780d649baed5616ada"
+    },
+    {
+      "path": "lab/lab.js",
+      "bytes": 7335,
+      "sha256": "b7d48e8da647b4c6a9b0ce84959a68020baa417f26d24b78036ca5062a0fc49e"
+    },
+    {
+      "path": "lab/replay.js",
+      "bytes": 3975,
+      "sha256": "22d8a365d2e13057ebf4fa15bdf80e71e71ecd668ad25fdb33b273ef7f10fb79"
+    }
+  ],
+  "recording": {
+    "path": "recording.json",
+    "sha256": "9e7313f439c54e7181e35925292fc377fd6b2eb4399e8a5f3920ab0fb1e873ba",
+    "provenance": "Saved actual production v0.0.14 browser recording; automated input, not human playtest."
+  }
+}
