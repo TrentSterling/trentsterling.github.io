@@ -3,10 +3,10 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.16', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.17', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
-  audio: { scheduledThrows:0, scheduledExplosions:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
+  audio: { scheduledThrows:0, scheduledExplosions:0, impactEvents:0, scheduledImpacts:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
   snapshot() { return JSON.parse(JSON.stringify(this)); }
 };
@@ -139,6 +139,7 @@ const heldKeys = new Set(), touchDirections = new Map();
 const SIM_STEP = 1 / 60;
 let throwQueued=false, gamepadThrowDown=false, audio=null, audioMaster=null, muted=false;
 const soundVoices=new Set();
+let lastImpactAudio=-Infinity;
 let labReplay = null;
 let playerCore = null, jumpQueued = false, gamepadAxis = 0, gamepadJumpDown = false;
 let inputFocused = document.hasFocus(), simAccumulator = 0, simPrevious = 0;
@@ -196,6 +197,8 @@ function advancePlayer(now) {
     if (command[2]) { const accepted=playerCore.boom_throw?.(); if(accepted){throwSound();poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
     throwQueued = false;
     playerCore.boom_tick?.();
+    const impact=playerCore.boom_impact?.()||0;
+    if(impact){diagnostics.audio.impactEvents++;impactSound(impact);}
     labReplay?.after();
     if(playerCore.stat?.(14)){jumpQueued=false;simAccumulator=0;return;}
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
@@ -242,6 +245,7 @@ $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inp
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
 $('reset-max').onclick = () => { labReplay?.cancel(); playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
 function stopAudio() {
+  lastImpactAudio=-Infinity;
   for(const voice of [...soundVoices]) { try {voice.source.stop();} catch {} voice.source.disconnect();voice.gain.disconnect();soundVoices.delete(voice); }
   diagnostics.audio.activeVoices=0;
 }
@@ -276,6 +280,15 @@ function throwSound() {
     const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(420,now);osc.frequency.exponentialRampToValueAtTime(170,now+.075);
     gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.065,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);soundVoice(osc,gain,.10);noiseVoice(.12,.045);
     diagnostics.audio.scheduledThrows++;
+  } catch(error) {audioFailure(error);}
+}
+function impactSound(speed) {
+  if(!audio||muted||audio.state!=='running'||speed<128||audio.currentTime-lastImpactAudio<.035)return;
+  try {
+    const now=audio.currentTime,strength=clamp(speed/768,0,1),osc=audio.createOscillator(),gain=audio.createGain();
+    lastImpactAudio=now;osc.type='triangle';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(180,now+.028);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.022+.035*strength,now+.002);gain.gain.exponentialRampToValueAtTime(.0001,now+.04);
+    soundVoice(osc,gain,.045);noiseVoice(.035,.03*strength);diagnostics.audio.scheduledImpacts++;
   } catch(error) {audioFailure(error);}
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }

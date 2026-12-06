@@ -611,6 +611,34 @@
           "url": "https://tront.xyz/dynamitemax/"
         }
       ]
+    },
+    {
+      "id": "hear-the-bounce",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Hear the bounce",
+      "summary": "Dynamite contacts gain a short cue from the actual collision step.",
+      "body": [
+        "Throw and explosion sounds existed, but the bouncing stick was silent between them. Rust now reports the strongest meaningful bomb contact in each fixed step. The browser turns that report into a short impact cue whose strength follows incoming speed. Low-speed resting contacts stay silent; closely spaced cues are rate-limited and share the existing eight-voice pool.",
+        "Twenty-nine actual collision fixtures cover air, walls, floors, world bounds, simultaneous contacts, the minimum speed threshold and reset. A 900-tick paired comparison against v0.0.16 preserves every player, bomb and material state, complete terrain and colored mesh, while contact reports replay deterministically. This is feedback added to the existing physics, not a change to trajectories, fuse timing or destruction.",
+        "The browser measured the second bounce after the original throw tail had ended. Mute, unmute, reset, blur, pagehide and forced audio failures pass. The linked recording comes from a parallel tap of the actual game audio graph during a controlled test, not a microphone or a fabricated sound effect. It includes throws, bounces and lifecycle checks.",
+        "The initial signal test sampled before audio rendering; a later mute assertion targeted a cue that had already ended. Both receipts remain preserved, along with a local encoding regression caught and fixed before publication. Automated signal checks do not establish pleasant sound, physical-device quality or human enjoyment."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/bounce-controls-v017.png",
+          "alt": "Actual Golden Room after the controlled browser audio verification sequence",
+          "label": "Actual browser audio test",
+          "type": "runtime",
+          "provenance": "reports/audio-impact-v017-reviewed/receipt.json; SHA256 e4db56c8651a8ac64ff7f68c6ed468aebd5ec55401631cb2157993c4f6b6d12b"
+        }
+      ],
+      "links": [
+        {
+          "label": "Hear the controlled game-audio capture (Ogg)",
+          "url": "https://tront.xyz/dynamitemax/devlog/assets/bounce-feedback-v017.ogg"
+        }
+      ]
     }
   ],
   "snapshot": {
