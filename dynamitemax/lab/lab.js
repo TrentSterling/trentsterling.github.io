@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), frame=$('game'), held=new Set();
-let run=null,lastReceipt=null,lastUpdate=0,launchToken=0;
+let run=null,lastReceipt=null,lastUpdate=0,launchToken=0,lastSequence=null;
 const state=$('run-state');
 function game(){return frame.contentWindow;}
 function key(code,down){const w=game();w.dispatchEvent(new w.KeyboardEvent(down?'keydown':'keyup',{code,key:code==='Space'?' ':code.replace('Key','').toLowerCase(),bubbles:true}));if(down)held.add(code);else held.delete(code);}
@@ -11,7 +11,7 @@ $('reset').onclick=()=>{stop();const d=game().document;const reset=d.getElementB
 const views={golden:[-12,14,1],front:[0,0,1],depth:[-35,28,1],close:[-12,14,1.65]};
 for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{const w=game();const values=views[button.dataset.view];for(const[id,value]of ['yaw','pitch','zoom'].map((id,i)=>[id,values[i]])){const input=w.document.getElementById(id);if(input){input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));}}state.textContent=`Camera preset: ${button.textContent}.`;};
 for(const button of document.querySelectorAll('[data-scenario]'))button.onclick=()=>{
-  stop();const w=game(),d=w.__dm;
+  stop();lastSequence=null;const w=game(),d=w.__dm;
   if(!d?.ready){state.textContent='Renderer is not ready. Inspect its reported error.';return;}
   w.document.getElementById(button.dataset.scenario==='settlement'?'reset-world':'reset-max')?.click();w.focus();w.document.getElementById('world')?.focus();
   const events=button.dataset.scenario==='movement'?[[0,'KeyD',1],[12,'Space',1],[13,'Space',0],[70,'KeyD',0],[80,'KeyA',1],[92,'Space',1],[93,'Space',0],[150,'KeyA',0]]:button.dataset.scenario==='settlement'?[[0,'KeyG',1],[1,'KeyG',0]]:Array.from({length:8},(_,i)=>[[i*18,'KeyG',1],[i*18+1,'KeyG',0]]).flat();
@@ -27,11 +27,24 @@ function sample(now){
   if(d){
     if(run){const tick=(d.player?.ticks||0)-run.start;
       if(tick<0){stop('Sequence stopped because simulation reset.');}
-      else{while(run && run.cursor<run.events.length && run.events[run.cursor][0]<=tick){const [,code,down]=run.events[run.cursor++];key(code,!!down);}if(run && tick>=run.end){const b=d.boom||[];stop(run.name==='settlement'?`Sequence complete. ${b[0]||0} blast; ${b[1]||0} removed, ${b[6]||0} returned, ${b[4]||0} active, ${b[5]||0} queued. This is an observed browser run, not the exhaustive material oracle.`:'Sequence complete. Review the receipt and image.');}}
+      else{while(run && run.cursor<run.events.length && run.events[run.cursor][0]<=tick){const [,code,down]=run.events[run.cursor++];key(code,!!down);}if(run && tick>=run.end){
+        const b=d.boom||[],snapshot=d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d));
+        if(run.name==='settlement'&&!run.recovery){
+          lastSequence={name:'settlement',method:'Observed browser input; stationary and movement recovery are separate results',stationary:snapshot,stationaryDrained:b[1]>0&&b[1]===b[6]&&!b[4]&&!b[5],recovery:null};
+          if(!lastSequence.stationaryDrained){
+            for(const code of [...held])key(code,false);
+            run={...run,recovery:true,start:d.player.ticks,events:[[0,'KeyD',1],[0,'Space',1],[8,'Space',0],[60,'Space',1],[68,'Space',0],[120,'KeyD',0]],cursor:0,end:600};
+            state.textContent='Stationary material retained. Moving and jumping clear, then observing recovery.';
+          }else stop(`Sequence complete. Stationary: ${b[6]} / ${b[1]} material returned. No recovery needed.`);
+        }else{
+          if(run.name==='settlement'){lastSequence.recovery=snapshot;lastSequence.recoveryDrained=b[1]>0&&b[1]===b[6]&&!b[4]&&!b[5];}
+          stop(run.name==='settlement'?`Sequence complete. Stationary retained material; after movement: ${b[6]||0} / ${b[1]||0} returned, ${b[4]||0} active, ${b[5]||0} queued. Browser observation, not the exhaustive material oracle.`:'Sequence complete. Review the receipt and image.');
+        }
+      }}
     }
-    if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
+    if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,completedSequence:lastSequence,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
       const boom=d.boom||d.destruction||{};
-      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,boom,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
+      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
       if(!run && state.textContent==='Loading renderer.'&&d.ready)state.textContent='Ready. Choose a controlled view or action sequence.';
     }
   }

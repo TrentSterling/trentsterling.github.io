@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const diagnostics = window.__dm = {
-  version: '0.0.6', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.7', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
@@ -126,6 +126,27 @@ const SIM_STEP = 1 / 60;
 let throwQueued=false, gamepadThrowDown=false, audio=null, muted=false;
 let playerCore = null, jumpQueued = false, gamepadAxis = 0, gamepadJumpDown = false;
 let inputFocused = document.hasFocus(), simAccumulator = 0, simPrevious = 0;
+// Local observations only: no reward state, networking or inference of enjoyment.
+const playtest=diagnostics.playtest={schema:1,method:'Browser-sampled positions; not a deterministic route oracle',galleryEntries:0,postArrivalThrows:0,worldResets:0,recoveries:0,approachesObserved:[],events:[],humanFunVerified:false};
+let roomPreviousX=null,roomApproach=null,roomArrived=false;
+function roomEvent(kind,extra={}) {
+  playtest.events.push({kind,tick:playerCore?.player_state(5)||0,...extra});
+  if(playtest.events.length>32)playtest.events.shift();
+}
+function observeRoom() {
+  const p=diagnostics.player;
+  if(roomPreviousX!==null&&roomPreviousX<12.25&&p.x>=12.25){
+    roomApproach=p.feetY>=5?'over':p.feetY<2.0625?'under':'through';
+    roomEvent('breach-plane-crossed',{approach:roomApproach,x:p.x,feetY:p.feetY});
+  }
+  roomPreviousX=p.x;
+  if(!roomArrived&&p.x>=15.875&&p.x<=16.875&&p.feetY>=2.5&&p.feetY<=2.8&&p.grounded){
+    roomArrived=true;playtest.galleryEntries++;
+    const approach=roomApproach||'unclassified';
+    if(!playtest.approachesObserved.includes(approach))playtest.approachesObserved.push(approach);
+    roomEvent('gallery-entered',{approach,x:p.x,feetY:p.feetY,blasts:playerCore.boom_state(0)});
+  }
+}
 function clearMovementInput() {
   heldKeys.clear(); touchDirections.clear(); throwQueued=false; gamepadThrowDown=false; jumpQueued = false; gamepadAxis = 0; gamepadJumpDown = false;
   simAccumulator = 0; simPrevious = 0;
@@ -144,7 +165,7 @@ function advancePlayer(now) {
   let steps = 0;
   while (simAccumulator >= SIM_STEP && steps < 5) {
     playerCore.player_tick(movementAxis(), jumpQueued ? 1 : 0);
-    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted)diagnostics.throws=(diagnostics.throws||0)+1; throwQueued=false; }
+    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
     playerCore.boom_tick?.();
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
   }
@@ -187,13 +208,13 @@ for (const button of document.querySelectorAll('[data-move]')) {
 }
 $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inputFocused = true; jumpQueued = true; });
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
-$('reset-max').onclick = () => { playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
+$('reset-max').onclick = () => { playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
 function armAudio() {
   if(!audio && typeof window.AudioContext==='function') audio=new AudioContext();
   audio?.resume?.();
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
-function resetWorld() { if(!playerCore)return; playerCore.world_reset(); clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
+function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;playerCore.world_reset(); clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
 $('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
 $('throw').onclick=e=>{if(e.detail===0)queueThrow();};
 $('reset-world').onclick=resetWorld;
@@ -469,6 +490,7 @@ async function start() {
     for (let i = 0; i < 9; i++) playerState[i] = core.player_state(i);
     data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = 0;
     Object.assign(diagnostics.player, { x: playerState[0], feetY: playerState[1], vx: playerState[2], vy: playerState[3], grounded: !!playerState[4], ticks: playerState[5] });
+    observeRoom();
     const frameDt=previous?Math.min((now-previous)/1000,.05):0;
     flash=Math.max(0,flash-frameDt);if(flash>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){data[12]+=Math.sin(now*.14)*flash*.16;data[13]+=Math.cos(now*.17)*flash*.10;}
     backend.draw(data);

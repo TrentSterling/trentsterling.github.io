@@ -281,6 +281,39 @@
         }
       ],
       "links": []
+    },
+    {
+      "id": "golden-room-three-routes",
+      "date": "2026-12-06",
+      "version": "v0.0.7 candidate",
+      "kind": "development",
+      "title": "Three ways across one room",
+      "body": [
+        "The next candidate stays inside the Golden Room. Max can cross above the obstacle without explosives, blast through the middle doorway or excavate the lower route. The middle crossing then descends through the damage and rejoins the lower exit. This is a small traversal toy, not the promised complete adventure; progression remains disabled.",
+        "Ordinary production WASM movement, jump and throw commands reach the destination on all three routes. Rendered browser replays match those final states, and every one of the 163,857 original bedrock cells remains. Ten regression harnesses pass. These accelerated replays establish functional traversal, not responsive physical-device play or human enjoyment.",
+        "The changed room has its own settlement receipt: one throw removes 17,117 cells and returns all of them to terrain by tick 270 after a tick 66 blast. No active or pending material remains, no unsupported settled component is found, and reset is exact. Separate actor-blocked tests intentionally fail stationary drain, then finish after Max moves clear or uses safe recovery. We retain that distinction instead of deleting obstructed material.",
+        "The standard browser gameplay checks passed WebGPU, WebGL2 and CPU, but the lab settlement check retained 936 cells after 360 ticks. Diagnosis found different real trajectories: the delayed browser throw removed 43,088 cells around a lower blast point and Max obstructed final deposition; the immediate native throw removed 17,117 cells elsewhere and drained. A separate native replay of that delayed throw returns all 43,088 cells after 120 ticks of ordinary rightward movement, jumps at recovery ticks 0 and 60, and 600 quiet ticks, without Reset Max. The actual browser lab then confirmed the recovery: all 43,088 cells returned, zero active or queued, without Reset Max. Its receipt records stationary failure and movement recovery separately. The failed stationary observation remains valid. The through-route arrival has a rough, tall settled wall; the portrait fissure is subtle and the lower floor reads as a pit. Functional traversal is not polished concept-art parity.",
+        "This local Windows candidate measures 75,377 raw bytes, 28,373 gzip and 24,976 Brotli for separately compressed runtime files, with 8,978,432 bytes of WASM memory. Version 0.0.7 is not published yet. Human fun, physical tablet/Xbox tests and exact Library-master synchronization remain pending. The re-supplied historical handoff is byte-identical context and does not replace the Rust engine."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/golden-room-v007.png",
+          "alt": "Actual local WebGPU v0.0.7 Golden Room, controlled runtime capture",
+          "label": "Actual local WebGPU v0.0.7 Golden Room, controlled runtime capture; not generated concept art",
+          "type": "runtime",
+          "provenance": "Controlled local browser capture supplied by release integration; candidate not yet deployed",
+          "sha256": "7cc88a83ca060fcb0b3950ad1256e6b4a31fd948496ef5a1e833a07a4d1dcafa"
+        },
+        {
+          "src": "assets/golden-room-v007-breach.png",
+          "alt": "Actual local WebGPU v0.0.7 breached room, controlled runtime capture",
+          "label": "Actual local WebGPU v0.0.7 breached room, controlled runtime capture; not generated concept art",
+          "type": "runtime",
+          "provenance": "Controlled local browser capture supplied by release integration; candidate not yet deployed",
+          "sha256": "9877b3599e8b93fdcc142df8035ec67f2a3b6ec5f70d7905843fe7d2d9d0aa50"
+        }
+      ],
+      "links": []
     }
   ],
   "snapshot": {
