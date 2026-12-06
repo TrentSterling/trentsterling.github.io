@@ -778,6 +778,27 @@
           "provenance": "reports/browser-local-controller-reconnect/verification.json; controller input is synthetic"
         }
       ]
+    },
+    {
+      "id": "reset-from-the-controller",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Another experiment, without reaching for the keyboard",
+      "summary": "Xbox Menu resets the temple, while the visible hint follows the connected controller.",
+      "body": [
+        "Rapid experimentation needs an easy reset. The controller could move, jump, throw and reset the camera, but resetting the actual temple required a keyboard or screen button. Standard-mapped Menu now calls the same world reset used by R and Reset Temple. Y still resets the view.",
+        "Reset is edge-triggered: holding Menu resets once, and releasing then pressing again starts another fresh room. The visible hint names stick movement, A jump, X throw and Menu reset when a standard controller connects, and restores keyboard controls when it disconnects.",
+        "Actual browser checks hash every authoritative voxel before destruction and after controller reset, across all three rendering paths. They verify exact material restoration, held-button behavior, another press and the changing hints. The controller API is synthetic; physical Xbox and human enjoyment qualification remain pending. Rust simulation code is unchanged."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/controller-v023.png",
+          "alt": "Golden Room runtime after automated controller reset verification",
+          "label": "Actual browser capture",
+          "type": "runtime",
+          "provenance": "reports/browser-local-controller-reset/verification.json; synthetic Gamepad API"
+        }
+      ]
     }
   ],
   "snapshot": {

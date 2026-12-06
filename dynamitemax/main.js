@@ -3,7 +3,7 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.22', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.23', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, impactEvents:0, scheduledImpacts:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
@@ -305,17 +305,17 @@ function explosionSound() {
   } catch(error) {audioFailure(error);}
 }
 const GAMEPAD_DEADZONE = .18;
-let gamepadResetDown = false;
+let gamepadResetDown = false, gamepadWorldResetDown = false;
 function stickAxis(value = 0) {
   const magnitude = Math.abs(value);
   return magnitude > GAMEPAD_DEADZONE ? Math.sign(value) * (magnitude - GAMEPAD_DEADZONE) / (1 - GAMEPAD_DEADZONE) : 0;
 }
 function pollGamepad(dt) {
   const state = diagnostics.gamepad;
-  if (!state.supported || !inputFocused) { gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = false; return; }
+  if (!state.supported || !inputFocused) { gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = gamepadWorldResetDown = false; return; }
   let pads;
   try { pads = navigator.getGamepads(); }
-  catch { state.supported = false; gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = false; updateDetails(); return; }
+  catch { state.supported = false; gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = gamepadWorldResetDown = false; updateDetails(); return; }
   let pad = null;
   for (const candidate of pads) {
     if (!candidate?.connected) continue;
@@ -324,13 +324,17 @@ function pollGamepad(dt) {
   }
   if (state.index !== (pad?.index ?? -1) || state.id !== (pad?.id || '') || state.mapping !== (pad?.mapping || '')) {
     Object.assign(state, { connected: !!pad, id: pad?.id || '', mapping: pad?.mapping || '', index: pad?.index ?? -1 });
-    gamepadResetDown = gamepadJumpDown = gamepadThrowDown = false;
+    gamepadResetDown = gamepadJumpDown = gamepadThrowDown = gamepadWorldResetDown = false;
     const hint = $('controller-hint');
     hint.hidden = !pad;
+    document.querySelector('.play-hint').textContent = pad?.mapping === 'standard' ? 'Xbox: stick move / A jump / X throw / Menu reset temple' : 'Move: A/D or arrows / Jump: Space / Throw: G / Reset: R';
     hint.textContent = pad?.mapping === 'standard' ? 'Xbox: left stick move · A jump · right stick camera · LT/RT zoom · Y reset view' : 'Controller mapping is unavailable for movement.';
     updateDetails();
   }
-  if (!pad || pad.mapping !== 'standard') { gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = false; return; }
+  if (!pad || pad.mapping !== 'standard') { gamepadAxis = 0; gamepadJumpDown = gamepadThrowDown = gamepadResetDown = gamepadWorldResetDown = false; return; }
+  const worldReset = !!pad.buttons[9]?.pressed;
+  if (worldReset && !gamepadWorldResetDown) { resetWorld(); gamepadWorldResetDown = true; return; }
+  gamepadWorldResetDown = worldReset;
   gamepadAxis = stickAxis(pad.axes[0]);
   const throwing=!!pad.buttons[2]?.pressed;if(throwing&&!gamepadThrowDown)queueThrow();gamepadThrowDown=throwing;
   const jump = !!pad.buttons[0]?.pressed;
