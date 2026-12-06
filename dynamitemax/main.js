@@ -3,7 +3,7 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.13', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.14', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
@@ -139,6 +139,7 @@ const heldKeys = new Set(), touchDirections = new Map();
 const SIM_STEP = 1 / 60;
 let throwQueued=false, gamepadThrowDown=false, audio=null, audioMaster=null, muted=false;
 const soundVoices=new Set();
+let labReplay = null;
 let playerCore = null, jumpQueued = false, gamepadAxis = 0, gamepadJumpDown = false;
 let inputFocused = document.hasFocus(), simAccumulator = 0, simPrevious = 0;
 // Local observations only: no reward state, networking or inference of enjoyment.
@@ -185,13 +186,17 @@ function advancePlayer(now) {
   simPrevious = now; simAccumulator += bounded; diagnostics.simulationDroppedSeconds += elapsed - bounded;
   let steps = 0;
   while (simAccumulator >= SIM_STEP && steps < 5) {
-    playerCore.player_tick(movementAxis(), jumpQueued ? 1 : 0);
+    const command = labReplay ? labReplay.before([movementAxis(), jumpQueued ? 1 : 0, throwQueued ? 1 : 0]) : [movementAxis(), jumpQueued ? 1 : 0, throwQueued ? 1 : 0];
+    if (!command) { simAccumulator = 0; return; }
+    playerCore.player_tick(command[0], command[1]);
     const poseTick=playerCore.player_state(5), poseVX=playerCore.player_state(2);
     if(poseTick<poseState.ticks)poseState.lastAcceptedThrowTick=-Infinity;
     poseState.ticks=poseTick;
     if(Math.abs(poseVX)>.05)poseState.facing=Math.sign(poseVX);
-    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){throwSound();poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
+    if (command[2]) { const accepted=playerCore.boom_throw?.(); if(accepted){throwSound();poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
+    throwQueued = false;
     playerCore.boom_tick?.();
+    labReplay?.after();
     if(playerCore.stat?.(14)){jumpQueued=false;simAccumulator=0;return;}
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
   }
@@ -235,7 +240,7 @@ for (const button of document.querySelectorAll('[data-move]')) {
 }
 $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inputFocused = true; jumpQueued = true; });
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
-$('reset-max').onclick = () => { playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
+$('reset-max').onclick = () => { labReplay?.cancel(); playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
 function stopAudio() {
   for(const voice of [...soundVoices]) { try {voice.source.stop();} catch {} voice.source.disconnect();voice.gain.disconnect();soundVoices.delete(voice); }
   diagnostics.audio.activeVoices=0;
@@ -274,7 +279,7 @@ function throwSound() {
   } catch(error) {audioFailure(error);}
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
-function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); poseState.facing=1; clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
+function resetWorld(cancelReplay = true) { if(!playerCore)return; if(cancelReplay)labReplay?.cancel(); roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); poseState.facing=1; clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
 $('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
 $('throw').onclick=e=>{if(e.detail===0)queueThrow();};
 $('reset-world').onclick=resetWorld;
@@ -472,6 +477,10 @@ async function start() {
   if (initStatus !== 0) throw new Error(`Rust terrain initialization failed (${initStatus}).`);
   for (const name of ['player_reset', 'player_tick', 'player_state']) if (typeof core[name] !== 'function') throw new Error(`Rust movement export is missing: ${name}.`);
   playerCore = core; core.player_reset();
+  if (new URLSearchParams(location.search).get('lab') === 'replay') {
+    const { createReplay } = await import('./lab/replay.js');
+    labReplay = window.__dmReplay = await createReplay(core, bytes, () => { resetWorld(false); activeBackend?.invalidate?.(); });
+  }
   diagnostics.generationMs = performance.now() - generated;
   diagnostics.wasmBytes = bytes.byteLength;
   diagnostics.wasmMemoryBytes = core.memory.buffer.byteLength;

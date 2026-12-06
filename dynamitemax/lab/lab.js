@@ -4,17 +4,17 @@ const state=$('run-state');
 function game(){return frame.contentWindow;}
 function key(code,down){const w=game();w.dispatchEvent(new w.KeyboardEvent(down?'keydown':'keyup',{code,key:code==='Space'?' ':code.replace('Key','').toLowerCase(),bubbles:true}));if(down)held.add(code);else held.delete(code);}
 function stop(message='Stopped.'){launchToken++;for(const code of [...held])key(code,false);run=null;state.textContent=message;}
-function load(){stop('Loading renderer.');frame.src=`../?renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}&pose=${encodeURIComponent($('pose').value)}&ao=${encodeURIComponent($('ao').value)}`;}
+function load(){stop('Loading renderer.');frame.src=`../?lab=replay&renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}&pose=${encodeURIComponent($('pose').value)}&ao=${encodeURIComponent($('ao').value)}`;}
 $('renderer').onchange=load;
 $('occlusion').onchange=load;
 $('pose').onchange=load;
 $('ao').onchange=load;
-$('stop').onclick=()=>stop();
+$('stop').onclick=()=>{stop();game().__dmReplay?.cancel();};
 $('reset').onclick=()=>{stop();const d=game().document;const reset=d.getElementById('reset-world')||d.getElementById('reset-temple');if(reset){reset.click();state.textContent='World reset requested.';}else{frame.src=frame.src;state.textContent='Reloading original world.';}};
 const views={golden:[-12,14,1],front:[0,0,1],depth:[-35,28,1],close:[-12,14,1.65]};
 for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{const w=game();const values=views[button.dataset.view];for(const[id,value]of ['yaw','pitch','zoom'].map((id,i)=>[id,values[i]])){const input=w.document.getElementById(id);if(input){input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));}}state.textContent=`Camera preset: ${button.textContent}.`;};
 for(const button of document.querySelectorAll('[data-scenario]'))button.onclick=()=>{
-  stop();lastSequence=null;const w=game(),d=w.__dm;
+  stop();game().__dmReplay?.cancel();lastSequence=null;const w=game(),d=w.__dm;
   if(!d?.ready){state.textContent='Renderer is not ready. Inspect its reported error.';return;}
   w.document.getElementById(button.dataset.scenario==='settlement'?'reset-world':'reset-max')?.click();w.focus();w.document.getElementById('world')?.focus();
   const events=button.dataset.scenario==='movement'?[[0,'KeyD',1],[12,'Space',1],[13,'Space',0],[70,'KeyD',0],[80,'KeyA',1],[92,'Space',1],[93,'Space',0],[150,'KeyA',0]]:button.dataset.scenario==='settlement'?[[0,'KeyG',1],[1,'KeyG',0]]:Array.from({length:8},(_,i)=>[[i*18,'KeyG',1],[i*18+1,'KeyG',0]]).flat();
@@ -56,3 +56,23 @@ function sample(now){
 $('download').onclick=()=>{if(!lastReceipt)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lastReceipt,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=`dynamite-lab-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 window.addEventListener('pagehide',()=>stop());
 load();requestAnimationFrame(sample);
+
+function focusGame(){game().focus();game().document.getElementById('world')?.focus();}
+let replayError='';
+async function replayAction(action){
+  stop();replayError='';
+  try{const api=game().__dmReplay;if(!api)throw new Error('Wait for the lab renderer.');await action(api);focusGame();}
+  catch(error){replayError=error.message;$('replay-state').textContent=replayError;}
+}
+$('record').onclick=()=>replayAction(api=>api.record());
+$('record-stop').onclick=()=>replayAction(api=>api.stop());
+$('replay').onclick=()=>replayAction(api=>api.replay());
+$('replay-save').onclick=()=>replayAction(api=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(api.export())],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='dynamite-replay.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('replay-load').onchange=event=>replayAction(async api=>{
+  const file=event.target.files[0];if(!file)return;
+  try{if(file.size>2000000)throw new Error('Recording exceeds 2 MB.');await api.replay(JSON.parse(await file.text()));}finally{event.target.value='';}
+});
+setInterval(()=>{const s=game().__dmReplay?.status;if(s)$('replay-state').textContent=replayError||JSON.stringify(s,null,2);},250);

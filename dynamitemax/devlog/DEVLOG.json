@@ -515,6 +515,33 @@
           "url": "https://tront.xyz/dynamitemax/"
         }
       ]
+    },
+    {
+      "id": "repeat-the-experiment",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Repeat the experiment",
+      "summary": "Save the actual simulation inputs behind an archaeological disaster.",
+      "body": [
+        "The developer lab can now record movement, jumps and throws at the fixed-step boundary where Rust receives them. Recording resets the temple first; stopping freezes the simulation. Save the JSON and replay it in any of the three renderers using the identical WASM build. The normal game does not load the recorder module.",
+        "A browser session with real keyboard input was saved, imported and replayed across WebGPU, WebGL2 and CPU. Final player state, terrain SHA256 and material ledgers matched even while contradictory live input was held during replay. Native tests also cover fractional movement, mismatches, invalid files, empty sessions and stopping during asynchronous startup.",
+        "Review caught reset bookkeeping that could have distorted discovery telemetry, and error messages that disappeared too quickly. Both were corrected before release. The checks compare observable authoritative state, not every hidden transient field. Camera motion and audio are not recorded. This creates recoverable experiments; it does not establish human enjoyment or physical-device qualification."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/replay-v014.png",
+          "alt": "Actual Golden Room destruction replay in the developer lab with recording controls visible",
+          "label": "Actual browser replay",
+          "type": "runtime",
+          "provenance": "reports/browser-local-replay-v014-final/replay.json; SHA256 8e73e14034c64a1c6a4a21bf319db248d42e389efea01ee2735573538c74aa8a"
+        }
+      ],
+      "links": [
+        {
+          "label": "Open the experimental lab",
+          "url": "https://tront.xyz/dynamitemax/lab/"
+        }
+      ]
     }
   ],
   "snapshot": {
