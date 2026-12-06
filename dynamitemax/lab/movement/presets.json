@@ -12,16 +12,16 @@
       "cfg": "movement_instant",
       "acceleration": null,
       "braking": null,
-      "sha256": "99d193d2cabbb6d9def19bd5db9b5547f80efbfd5ebd8685bacc1fe49a444081",
-      "bytes": 31300
+      "sha256": "874bf61cd10bae0d6ea19e0b2382868788d7f324e2ed2f7921767edf00e9b1f0",
+      "bytes": 31712
     },
     {
       "id": "soft",
       "cfg": "movement_soft",
       "acceleration": 14,
       "braking": 18,
-      "sha256": "3181c9485cd76fafa6dbe8cf7af99331bf38ddba51434310ddf46642e0509da6",
-      "bytes": 31348
+      "sha256": "7298c63b35c13231be69aa3ab477933243ab83b0e53e88e93d1a16aa3aae2799",
+      "bytes": 31760
     }
   ],
   "humanPreferenceVerified": false

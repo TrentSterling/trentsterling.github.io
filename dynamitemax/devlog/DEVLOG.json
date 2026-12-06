@@ -694,6 +694,41 @@
           "url": "https://tront.xyz/dynamitemax/lab/"
         }
       ]
+    },
+    {
+      "id": "stone-by-stone",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Stone by stone",
+      "summary": "Secondary columns gain restrained masonry joints while the carved panel stays clear.",
+      "body": [
+        "The roof already read as individual stone courses, but some columns looked like smooth blocks beside the concept references. This pass adds staggered warm sandstone joints to five secondary faces. It preserves the main inscribed column as a continuous dressed panel.",
+        "The first candidate used dark joints and broader block variation. Actual captures showed a distracting grid, so that version was rejected. The refined treatment converts 259 existing sandstone cells to another sandstone material and adds 122 mesh quads. Every occupied cell, permanent bedrock cell and actor cell remains unchanged. This is a material treatment, not a claim of newly carved volume.",
+        "The exhaustive test now checks the exact set of intended joints, rather than merely permitting changes anywhere inside the faces. All three routes and returns pass. An 18000-tick destruction run accepts 1800 throws and preserves material accounting; adversarial retained material recovers after Max moves clear. Stationary retention remains a distinct result.",
+        "Controlled captures compare the same camera before and after, across all renderers. This is an editorial improvement, not proof of concept-art parity, human enjoyment or physical tablet qualification. The movement lab regenerates exact-binary recordings for the updated authored materials."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/masonry-v020-baseline.png",
+          "alt": "Actual controlled baseline Golden Room masonry view",
+          "label": "Actual baseline room",
+          "type": "runtime",
+          "provenance": "reports/browser-local-masonry-final/masonry.json; controlled original and candidate binaries"
+        },
+        {
+          "src": "assets/masonry-v020-candidate.png",
+          "alt": "Actual controlled candidate Golden Room masonry view",
+          "label": "Actual candidate room",
+          "type": "runtime",
+          "provenance": "reports/browser-local-masonry-final/masonry.json; controlled original and candidate binaries"
+        }
+      ],
+      "links": [
+        {
+          "label": "Explore the Golden Room",
+          "url": "https://tront.xyz/dynamitemax/"
+        }
+      ]
     }
   ],
   "snapshot": {
