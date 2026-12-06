@@ -87,6 +87,20 @@ The current slice also includes portable paired saves, so exported worlds retain
 
 ---
 
+# The ground rebuild still mattered
+
+The first excavation optimization did not make performance good enough. Trent said so, and the measurements agree.
+
+Profiling the next stage exposed repeated ground-cache work. Reusing immutable heights and sharing canonical layer evaluation reduced redundant generator calls. Uniform underground edit bricks now emit the exact same packed descriptor without expanding 512 temporary cells. Surface, partial and mixed-layer edits retain the general path.
+
+The isolated 60-edit Node/WASM trace reduced ground-build median from 24.0 to 6.5 ms and p95 from 36.1 to 8.7 ms. Frozen v0.5.1 comparisons check 218 exact header/payload results, including deep layer boundaries and failed budgets.
+
+The gain in the actual browser was smaller. A fresh matched 1080p pair reduced median edit-to-render latency from 105.5 to 92.6 ms and p95 from 155.6 to 142.5 ms. Worst latency was 199.1 versus 202.0 ms, so there is no worst-case win. Handler p95 also varied from 31.6 to 35.3 ms. Both runs performed the same 60 cuts, changed 25,058,687 cells, and produced identical saves after aligning their simulation clocks.
+
+This is one pair, not a general guarantee. Loaded-world renderer completion remained around 52 FPS at the end of these traces. GPU trace and geometry costs, structure rebuild spikes and large-edit latency remain open work. Browser callback cadence is not completed GPU frame rate. The world keeps its canonical resolution and edits; performance acceptance remains incomplete.
+
+---
+
 # v0.5.1: doing less work for the same hole
 
 The next excavation pass preserves every material cell and changes how the CPU visits and records them. Sphere rows reuse immutable edit bricks, unchanged generator values are reused, and support-column invalidation is staged once per brick run. Rejected transactions do not alter the support cache.
