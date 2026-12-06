@@ -46,7 +46,7 @@ function sample(now){
     }
     if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,completedSequence:lastSequence,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
       const boom=d.boom||d.destruction||{};
-      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,actorPose:d.actorPose,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
+      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,actorPose:d.actorPose,audio:d.audio,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
       if(!run && state.textContent==='Loading renderer.'&&d.ready)state.textContent='Ready. Choose a controlled view or action sequence.';
     }
   }

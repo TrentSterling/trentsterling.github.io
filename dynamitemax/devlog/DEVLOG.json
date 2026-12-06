@@ -384,6 +384,35 @@
           "url": "https://tront.xyz/dynamitemax/lab/"
         }
       ]
+    },
+    {
+      "id": "hear-the-throw",
+      "date": "2026-12-06",
+      "kind": "release",
+      "version": "0.0.10",
+      "title": "Hear the throw, stop the sound",
+      "body": [
+        "A successful throw now gets a short falling tone and ignition noise before the later explosion. Rust decides whether the throw was accepted. A cooldown rejection stays silent, so the sound cannot promise a projectile that does not exist. This is a short acceptance cue, not a separate fuse countdown.",
+        "The old mute button prevented new sounds but left existing explosion tails playing. All voices now share a master gain and are stopped and disconnected on mute, reset, focus loss and page exit. Unmuting does not replay missed effects. Eight source voices bound overlap.",
+        "The native harness executes the actual browser source with real Rust throw acceptance and instrumented audio nodes. The separate Chrome harness checks the real Web Audio signal, immediate silence after mute, active-source cleanup and nonfatal audio-construction/resume failures. General gameplay, lab and archive regression checks remain separate.",
+        "This establishes that the cue exists and follows the correct event. It does not establish that people like the sound or that physical tablet audio works. Fresh-player Golden Room testing, the full adventure, physical devices and editable Library-master access remain unfinished.",
+        "A short optional recording below captures the actual game audio graph during the controlled test, including muted actions, reset and rapid overlap. It is test evidence, not developer voice commentary or a normal gameplay performance. An initial browser Opus recording had a malformed packet; that failed artifact is retained privately. The published sample was encoded from a clean PCM capture and decoded successfully."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/audio-controls-v010.png",
+          "alt": "Actual Golden Room browser capture with audio controls during the audio lifecycle harness",
+          "label": "Actual runtime audio-control verification capture",
+          "type": "runtime",
+          "provenance": "reports/audio-v0010-recorded; SHA256 53173a988d96925a35a2a011114a4d1d5c92d38bf498c2efa0580bf859223f16"
+        }
+      ],
+      "links": [
+        {
+          "label": "Hear the controlled runtime audio capture (1.54 seconds, Ogg)",
+          "url": "https://tront.xyz/dynamitemax/devlog/assets/throw-feedback-v010.ogg"
+        }
+      ]
     }
   ],
   "snapshot": {

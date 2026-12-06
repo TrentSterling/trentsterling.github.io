@@ -3,9 +3,10 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.9', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.10', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
+  audio: { scheduledThrows:0, scheduledExplosions:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
   snapshot() { return JSON.parse(JSON.stringify(this)); }
 };
@@ -134,7 +135,8 @@ function resetCamera() {
 $('reset').onclick = () => { resetCamera(); canvas.focus({ preventScroll: true }); inputFocused = true; };
 const heldKeys = new Set(), touchDirections = new Map();
 const SIM_STEP = 1 / 60;
-let throwQueued=false, gamepadThrowDown=false, audio=null, muted=false;
+let throwQueued=false, gamepadThrowDown=false, audio=null, audioMaster=null, muted=false;
+const soundVoices=new Set();
 let playerCore = null, jumpQueued = false, gamepadAxis = 0, gamepadJumpDown = false;
 let inputFocused = document.hasFocus(), simAccumulator = 0, simPrevious = 0;
 // Local observations only: no reward state, networking or inference of enjoyment.
@@ -163,6 +165,7 @@ function observeRoom() {
   }
 }
 function clearMovementInput() {
+  stopAudio();
   poseState.lastAcceptedThrowTick = -Infinity;
   heldKeys.clear(); touchDirections.clear(); throwQueued=false; gamepadThrowDown=false; jumpQueued = false; gamepadAxis = 0; gamepadJumpDown = false;
   simAccumulator = 0; simPrevious = 0;
@@ -185,7 +188,7 @@ function advancePlayer(now) {
     if(poseTick<poseState.ticks)poseState.lastAcceptedThrowTick=-Infinity;
     poseState.ticks=poseTick;
     if(Math.abs(poseVX)>.05)poseState.facing=Math.sign(poseVX);
-    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
+    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){throwSound();poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
     playerCore.boom_tick?.();
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
   }
@@ -206,6 +209,7 @@ window.addEventListener('keydown', event => {
 });
 window.addEventListener('keyup', event => heldKeys.delete(event.code));
 window.addEventListener('blur', () => { inputFocused = false; clearMovementInput(); });
+window.addEventListener('pagehide',stopAudio);
 window.addEventListener('focus', () => { inputFocused = true; simPrevious = 0; });
 document.addEventListener('visibilitychange', () => { clearMovementInput(); inputFocused = !document.hidden && document.hasFocus(); });
 for (const button of document.querySelectorAll('[data-move]')) {
@@ -229,23 +233,55 @@ for (const button of document.querySelectorAll('[data-move]')) {
 $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inputFocused = true; jumpQueued = true; });
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
 $('reset-max').onclick = () => { playtest.recoveries++;roomEvent('safe-recovery');roomPreviousX=null;roomApproach=null;roomReturnEligible=false;playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
+function stopAudio() {
+  for(const voice of [...soundVoices]) { try {voice.source.stop();} catch {} voice.source.disconnect();voice.gain.disconnect();soundVoices.delete(voice); }
+  diagnostics.audio.activeVoices=0;
+}
+function audioFailure(error) {
+  if(diagnostics.audio.errors.length<4)diagnostics.audio.errors.push(String(error?.message||error));
+  stopAudio();
+}
 function armAudio() {
-  if(!audio && typeof window.AudioContext==='function') audio=new AudioContext();
-  audio?.resume?.();
+  if(muted)return;
+  try {
+    if(!audio && typeof window.AudioContext==='function') {
+      audio=new AudioContext();audioMaster=audio.createGain();audioMaster.gain.value=1;audioMaster.connect(audio.destination);
+    }
+    const resumed=audio?.resume?.();resumed?.catch?.(audioFailure);
+  } catch(error) {audioFailure(error);}
+}
+function soundVoice(source,gain,duration) {
+  while(soundVoices.size>=8){const old=soundVoices.values().next().value;try{old.source.stop();}catch{}old.source.disconnect();old.gain.disconnect();soundVoices.delete(old);}
+  const voice={source,gain};soundVoices.add(voice);diagnostics.audio.activeVoices=soundVoices.size;
+  source.connect(gain);gain.connect(audioMaster);
+  source.onended=()=>{source.disconnect();gain.disconnect();soundVoices.delete(voice);diagnostics.audio.activeVoices=soundVoices.size;};
+  source.start(audio.currentTime);source.stop(audio.currentTime+duration);
+}
+function noiseVoice(duration,level) {
+  const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*duration),audio.sampleRate),samples=buffer.getChannelData(0);
+  let seed=12345;for(let i=0;i<samples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;samples[i]=(seed/2147483648)*(1-i/samples.length)**2;}
+  const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=level;soundVoice(source,gain,duration);
+}
+function throwSound() {
+  if(!audio||muted||audio.state!=='running')return;
+  try {
+    const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(420,now);osc.frequency.exponentialRampToValueAtTime(170,now+.075);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.065,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);soundVoice(osc,gain,.10);noiseVoice(.12,.045);
+    diagnostics.audio.scheduledThrows++;
+  } catch(error) {audioFailure(error);}
 }
 function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
 function resetWorld() { if(!playerCore)return; roomEvent('world-reset');playtest.worldResets++;roomPreviousX=null;roomApproach=null;roomArrived=false;roomReturnEligible=false;playerCore.world_reset(); poseState.facing=1; clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
 $('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
 $('throw').onclick=e=>{if(e.detail===0)queueThrow();};
 $('reset-world').onclick=resetWorld;
-$('sound').onclick=()=>{armAudio();muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-pressed',String(!muted));};
+$('sound').onclick=()=>{muted=!muted;diagnostics.audio.muted=muted;if(muted){if(audioMaster)audioMaster.gain.value=0;stopAudio();}else{armAudio();if(audioMaster)audioMaster.gain.value=1;}$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-pressed',String(!muted));};
 function explosionSound() {
-  if(!audio||muted)return;const now=audio.currentTime;
-  const osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(120,now);osc.frequency.exponentialRampToValueAtTime(28,now+.35);
-  gain.gain.setValueAtTime(.32,now);gain.gain.exponentialRampToValueAtTime(.001,now+.45);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.46);
-  const noise=audio.createBuffer(1,Math.floor(audio.sampleRate*.22),audio.sampleRate),samples=noise.getChannelData(0);
-  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(1-i/samples.length)**2;
-  const src=audio.createBufferSource(),ng=audio.createGain();src.buffer=noise;ng.gain.value=.2;src.connect(ng);ng.connect(audio.destination);src.start();
+  if(!audio||muted||audio.state!=='running')return;
+  try {
+    const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(120,now);osc.frequency.exponentialRampToValueAtTime(28,now+.35);
+    gain.gain.setValueAtTime(.32,now);gain.gain.exponentialRampToValueAtTime(.001,now+.45);soundVoice(osc,gain,.46);noiseVoice(.22,.2);diagnostics.audio.scheduledExplosions++;
+  } catch(error) {audioFailure(error);}
 }
 const GAMEPAD_DEADZONE = .18;
 let gamepadResetDown = false;
