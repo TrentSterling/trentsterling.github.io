@@ -3,7 +3,7 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.10', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.11', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
@@ -89,7 +89,9 @@ struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @
   out.position = vec4f(dot(relative,cam.right.xyz)*cam.right.w, dot(relative,cam.up.xyz)*cam.up.w, 0.4 + dot(relative,cam.forward.xyz)/128.0, 1);
   let rgb = vec3f(f32(data.z & 255u),f32((data.z >> 8u) & 255u),f32((data.z >> 16u) & 255u))/255.0;
   let shade = array<f32,6>(0.72,0.86,0.50,1.08,0.97,0.64);
-  out.color = rgb * shade[dir];
+  let corner = u32(corners[vi].x) + 2u * u32(corners[vi].y);
+  let occlusion = f32((data.w >> (8u + 2u * corner)) & 3u);
+  out.color = rgb * shade[dir] * (1.0 - 0.15 * occlusion);
   out.slab = (data.w >> 3u) & 3u;
   out.world = world; out.actor = data.w & 32u;
   return out;
@@ -190,6 +192,7 @@ function advancePlayer(now) {
     if(Math.abs(poseVX)>.05)poseState.facing=Math.sign(poseVX);
     if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted){throwSound();poseState.lastAcceptedThrowTick=poseTick;diagnostics.throws=(diagnostics.throws||0)+1;if(roomArrived)playtest.postArrivalThrows++;} throwQueued=false; }
     playerCore.boom_tick?.();
+    if(playerCore.stat?.(14)){jumpQueued=false;simAccumulator=0;return;}
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
   }
   if (simAccumulator >= SIM_STEP) {
@@ -394,7 +397,7 @@ function captureTransfer() {
     note: 'Actual browser timing entries; zero bytes can mean cache or unavailable timing data.'
   };
 }
-async function createWebGPU(adapter, core, count) {
+async function createWebGPU(adapter, core, count, initialMesh) {
   const device = await adapter.requestDevice();
   let depth, vertices, uniform, context, disposed = false;
   const dispose = () => {
@@ -422,9 +425,9 @@ async function createWebGPU(adapter, core, count) {
     primitive: { topology: 'triangle-list', cullMode: 'none' },
     depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }
   });
-  vertices = device.createBuffer({ size: (core.stat(13)+core.effects_capacity()) * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+  vertices = device.createBuffer({ size: ((core.mesh_capacity?.()||core.stat(13)||65536)+core.effects_capacity()) * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
   diagnostics.gpuMeshBytes = count * 16;
-  device.queue.writeBuffer(vertices, 0, core.memory.buffer, core.mesh_ptr(), count * 16);
+  device.queue.writeBuffer(vertices, 0, initialMesh);
   uniform = device.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniform } }] });
   return {
@@ -453,6 +456,9 @@ async function start() {
   const { actorPose } = await import('./actor-pose.js');
   const poseEnabled = new URLSearchParams(location.search).get('pose') !== 'static';
   const requested = new URLSearchParams(location.search).get('renderer');
+  const aoEnabled = new URLSearchParams(location.search).get('ao') !== 'off';
+  diagnostics.ambientOcclusion = { enabled:aoEnabled, levels:4, strength:.15, nonzeroQuads:0, changesCollision:false };
+  const prepareMesh = mesh => {let nonzero=0;for(let i=3;i<mesh.length;i+=4){if(mesh[i]&0xff00)nonzero++;if(!aoEnabled)mesh[i]&=~0xff00;}diagnostics.ambientOcclusion.nonzeroQuads=nonzero;return mesh;};
   const foregroundReveal = new URLSearchParams(location.search).get('occlusion') !== 'solid';
   diagnostics.foregroundReveal = { enabled: foregroundReveal, mode: 'foreground-dither', radiusMetres: [.75,1.15], retainedPixelFraction: .25, changesCollision: false };
   diagnostics.rendererRequest = ['webgpu', 'webgl2', 'software'].includes(requested) ? requested : 'auto';
@@ -476,6 +482,7 @@ async function start() {
   diagnostics.occupiedPerSlab = stats.slice(5, 8); diagnostics.quadsPerSlab = stats.slice(8, 11);
   diagnostics.cosmeticQuads = stats[11]; diagnostics.terrainBytes = stats[12]; diagnostics.overflow = stats[14];
   let count = core.mesh_count();
+  const initialMesh=prepareMesh(new Uint32Array(core.memory.buffer,core.mesh_ptr(),count*4).slice());
   diagnostics.quads = count; diagnostics.triangles = count * 2;
   captureTransfer();
   if (!adapter && requested === 'webgpu') throw new Error('Strict WebGPU mode: no adapter is available. Rust/WASM executed successfully; no compatibility renderer was loaded.');
@@ -483,16 +490,16 @@ async function start() {
     diagnostics.renderer = 'CPU software test';
     diagnostics.compatibilityReason = 'explicit CPU test mode; GPU rendering is not being exercised';
     const { createSoftware } = await import('./software.js');
-    activeBackend = createSoftware(canvas, new Uint32Array(core.memory.buffer, core.mesh_ptr(), count * 4), count);
+    activeBackend = createSoftware(canvas, initialMesh, count);
     diagnostics.adapter = activeBackend.adapter; diagnostics.software = activeBackend.stats;
     diagnostics.adapterPath = 'CPU test rasterizer';
     const note = $('backend-note'); note.hidden = false; note.textContent = 'CPU functional QA · GPU unverified';
-  } else if (adapter) activeBackend = await createWebGPU(adapter, core, count);
+  } else if (adapter) activeBackend = await createWebGPU(adapter, core, count, initialMesh);
   else {
     diagnostics.renderer = 'WebGL2 compatibility';
     diagnostics.compatibilityReason = requested === 'webgl2' ? 'explicitly selected' : 'WebGPU adapter unavailable';
     const { createWebGL2 } = await import('./webgl2.js');
-    activeBackend = createWebGL2(canvas, new Uint32Array(core.memory.buffer, core.mesh_ptr(), count * 4), count, fail);
+    activeBackend = createWebGL2(canvas, initialMesh, count, fail);
     diagnostics.adapter = activeBackend.adapter;
     diagnostics.adapterPath = 'WebGL2 compatibility';
     const note = $('backend-note'); note.hidden = false;
@@ -526,6 +533,13 @@ async function start() {
     if (resizePending) resize();
     pollGamepad(previous ? Math.min(Math.max((now - previous) / 1000, 0), .05) : 0);
     advancePlayer(now);
+    if(core.stat(14)){
+      diagnostics.overflow=core.stat(14);clearMovementInput();
+      fail(new Error('Terrain mesh capacity exceeded. The game stopped before uploading incomplete geometry. Reset the temple to recover.'));
+      message.querySelector('h2').textContent='The temple reached its mesh limit';
+      const reset=document.createElement('button');reset.id='reset-after-overflow';reset.type='button';reset.textContent='Reset temple and reload';reset.onclick=()=>location.reload();message.insertBefore(reset,$('diagnostics'));$('diagnostics').open=false;
+      return;
+    }
     const cpuStart = performance.now();
     const tick=core.player_state(5), revision=core.world_revision();
     if(revision!==meshRevision||tick!==fxTick){
@@ -533,7 +547,7 @@ async function start() {
       const combined=new Uint32Array((count+fxCount)*4);
       combined.set(new Uint32Array(core.memory.buffer,core.mesh_ptr(),count*4));
       combined.set(new Uint32Array(core.memory.buffer,core.effects_ptr(),fxCount*4),count*4);
-      backend.setMesh(combined,count+fxCount);meshRevision=revision;fxTick=tick;
+      backend.setMesh(prepareMesh(combined),count+fxCount);meshRevision=revision;fxTick=tick;
       diagnostics.quads=count;diagnostics.fragments=core.boom_state(3);diagnostics.bombs=core.boom_state(2);
       diagnostics.boom=Array.from({length:12},(_,i)=>core.boom_state(i));diagnostics.worldRevision=revision;
       $('mesh').textContent=`${count.toLocaleString()} quads / ${diagnostics.renderer}`;

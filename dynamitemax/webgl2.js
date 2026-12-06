@@ -24,7 +24,9 @@ void main() {
   float depth = 0.4 + dot(relative,cam[2].xyz)/128.0;
   gl_Position = vec4(dot(relative,cam[0].xyz)*cam[0].w,dot(relative,cam[1].xyz)*cam[1].w,depth*2.0-1.0,1.0);
   vec3 rgb = vec3(float(data.z & 255u),float((data.z >> 8u) & 255u),float((data.z >> 16u) & 255u))/255.0;
-  color = rgb * shade[dir];
+  uint aoCorner = uint(corners[corner].x) + 2u * uint(corners[corner].y);
+  float occlusion = float((data.w >> (8u + 2u * aoCorner)) & 3u);
+  color = rgb * shade[dir] * (1.0 - 0.15 * occlusion);
   slab = (data.w >> 3u) & 3u;
   worldPosition = world; actor = data.w & 32u;
 }`;

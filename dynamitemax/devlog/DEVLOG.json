@@ -413,6 +413,43 @@
           "url": "https://tront.xyz/dynamitemax/devlog/assets/throw-feedback-v010.ogg"
         }
       ]
+    },
+    {
+      "id": "contact-and-consequences",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Contact and consequences",
+      "summary": "Packed corner shading adds depth to sandstone joints. Longer destruction tests exposed a real capacity tradeoff.",
+      "body": [
+        "The Golden Room now shades corners from authoritative neighboring occupancy. WebGPU, WebGL 2 and the separately loaded CPU renderer share the same four packed corner values. The developer lab offers an off switch with identical terrain and collision. This is contact shading, not a new engine or a claim of concept-art parity.",
+        "The first candidate looked correct but exhausted its mesh buffer after 2675 simulation ticks. Exact gradient-strip merging and tighter dirty-region updates reduced geometry and remesh work; a longer test still found overflow at 8837 ticks. Both failures remain recorded. We raised the fixed mesh budget from 65536 to 131072 quads, costing 2 MiB more WASM memory, and added an explicit stop-and-reset screen instead of uploading incomplete geometry.",
+        "The revised candidate passes 18000 ticks and 1800 accepted throws with independent material accounting, collision checks and exact reset. Peak geometry is 111357 quads. A paired 900-tick replay matches the previous release physical state and occupancy exactly. Desktop Node remesh P 95 measured 10.27 ms versus 13.57 ms baseline; these are not GPU or tablet performance results.",
+        "Controlled runtime comparisons keep the camera and simulation identical. AO-off reproduces legacy lighting exactly across all three renderers. An initial comparison failed because explosion shake moved the camera; the corrected test uses the normal reduced-motion setting. Forty-eight analytical CPU corner fixtures and independent occupancy/dirty-cache checks cover the shading contract.",
+        "The forced-overflow browser test caught another defect: expanded diagnostics pushed the recovery button below the fixed footer. Moving the button first and collapsing diagnostics made ordinary click-and-reload recovery pass on all three renderers. No partial mesh was uploaded after the injected failure.",
+        "The game remains a Golden Room experiment. Human enjoyment, physical tablet and Xbox testing, the complete adventure and editable Library-master access remain pending. Generated artwork remains a visual reference, never implementation evidence."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/contact-shading-v011-off.png",
+          "alt": "Actual WebGPU Golden Room with contact shading off, identical terrain and camera",
+          "label": "Actual runtime: contact shading off",
+          "type": "runtime",
+          "provenance": "Local v0.0.11 candidate, reports/ao-browser-cap-recovery; WASM b7a9c4a6155229556940193e66ed41e83b0931c7611442fbfd466d756172b86d; SHA256 0c9069999628606c912c231714530365f5cde60155e02bb079defcf1f44b6163"
+        },
+        {
+          "src": "assets/contact-shading-v011-on.png",
+          "alt": "Actual WebGPU Golden Room with contact shading on, identical terrain and camera",
+          "label": "Actual runtime: contact shading on",
+          "type": "runtime",
+          "provenance": "Local v0.0.11 candidate, reports/ao-browser-cap-recovery; WASM b7a9c4a6155229556940193e66ed41e83b0931c7611442fbfd466d756172b86d; SHA256 3c2f9a7de82c2f1c4d72284330976b3c8362fcdcff30fb611a226f62a1cc339f"
+        }
+      ],
+      "links": [
+        {
+          "label": "Compare contact shading in the developer lab",
+          "url": "https://tront.xyz/dynamitemax/lab/"
+        }
+      ]
     }
   ],
   "snapshot": {

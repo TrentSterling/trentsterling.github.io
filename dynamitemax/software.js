@@ -7,7 +7,8 @@ export function createSoftware(canvas, mesh, count) {
   const stats = { width: 0, height: 0, bufferBytes: 0, rasterMs: 0, rasterFrames: 0, cachedFrames: 0 };
   let width = 0, height = 0, image, color, depth, dirty = true, disposed = false;
   let revealX=0,revealY=0,revealInvX=0,revealInvY=0,revealDepth=0;
-  function triangle(ax, ay, az, bx, by, bz, cx, cy, cz, rgba, worldZA, worldZB, worldZC, reveal) {
+  function triangle(ax, ay, az, bx, by, bz, cx, cy, cz, rgba, worldZA, worldZB, worldZC, reveal, red, green, blue, shadeA, shadeB, shadeC) {
+    const occluded=shadeA!==1||shadeB!==1||shadeC!==1;
     const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
     if (Math.abs(area) < 1e-9) return;
     const minX = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - .5)), maxX = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - .5));
@@ -25,7 +26,9 @@ export function createSoftware(canvas, mesh, count) {
             const dx=(x+.5-revealX)*revealInvX,dy=(y+.5-revealY)*revealInvY;
             if (dx*dx+dy*dy < 1 && ((x|y)&1)) continue;
           }
-          depth[i] = z; color[i] = rgba;
+          depth[i] = z;
+          if(occluded){const light=a*shadeA+b*shadeB+c*shadeC;const redByte=Math.min(255,Math.round(red*light)),greenByte=Math.min(255,Math.round(green*light)),blueByte=Math.min(255,Math.round(blue*light));color[i]=(0xff000000|(blueByte<<16)|(greenByte<<8)|redByte)>>>0;}
+          else color[i] = rgba;
         }
       }
     }
@@ -74,10 +77,12 @@ export function createSoftware(canvas, mesh, count) {
         const vx=h*(va*cam[0]+vb*cam[1]+vc*cam[2])*cam[3]*halfW,vy=-h*(va*cam[4]+vb*cam[5]+vc*cam[6])*cam[7]*halfH,vz=h*(va*cam[8]+vb*cam[9]+vc*cam[10])/128;
         const r = Math.min(255, Math.round((material & 255) * shade[dir])), g = Math.min(255, Math.round(((material >>> 8) & 255) * shade[dir])), b = Math.min(255, Math.round(((material >>> 16) & 255) * shade[dir]));
         const rgba = (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
+        const red=(material&255)*shade[dir],green=((material>>>8)&255)*shade[dir],blue=((material>>>16)&255)*shade[dir];
+        const ao0=1-.15*((info>>>8)&3),ao1=1-.15*((info>>>10)&3),ao2=1-.15*((info>>>12)&3),ao3=1-.15*((info>>>14)&3);
         const worldZ=z+cam[14],uZ=uc*w,vZ=vc*h;
         const reveal=cam[19]>.5&&!actor&&worldZ<=1.25001;
-        triangle(sx, sy, sz, sx + ux, sy + uy, sz + uz, sx + vx, sy + vy, sz + vz, rgba,worldZ,worldZ+uZ,worldZ+vZ,reveal);
-        triangle(sx + vx, sy + vy, sz + vz, sx + ux, sy + uy, sz + uz, sx + ux + vx, sy + uy + vy, sz + uz + vz, rgba,worldZ+vZ,worldZ+uZ,worldZ+uZ+vZ,reveal);
+        triangle(sx, sy, sz, sx + ux, sy + uy, sz + uz, sx + vx, sy + vy, sz + vz, rgba,worldZ,worldZ+uZ,worldZ+vZ,reveal,red,green,blue,ao0,ao1,ao2);
+        triangle(sx + vx, sy + vy, sz + vz, sx + ux, sy + uy, sz + uz, sx + ux + vx, sy + uy + vy, sz + uz + vz, rgba,worldZ+vZ,worldZ+uZ,worldZ+uZ+vZ,reveal,red,green,blue,ao2,ao1,ao3);
       }
       pixels.putImageData(image, 0, 0);
       context.imageSmoothingEnabled = false; context.drawImage(surface, 0, 0, canvas.width, canvas.height);
