@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const diagnostics = window.__dm = {
-  version: '0.0.5', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.6', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
@@ -345,7 +345,7 @@ async function createWebGPU(adapter, core, count) {
     primitive: { topology: 'triangle-list', cullMode: 'none' },
     depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }
   });
-  vertices = device.createBuffer({ size: (core.stat(13)+2048) * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+  vertices = device.createBuffer({ size: (core.stat(13)+core.effects_capacity()) * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
   diagnostics.gpuMeshBytes = count * 16;
   device.queue.writeBuffer(vertices, 0, core.memory.buffer, core.mesh_ptr(), count * 16);
   uniform = device.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });

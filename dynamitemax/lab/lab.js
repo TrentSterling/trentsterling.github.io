@@ -13,13 +13,13 @@ for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>
 for(const button of document.querySelectorAll('[data-scenario]'))button.onclick=()=>{
   stop();const w=game(),d=w.__dm;
   if(!d?.ready){state.textContent='Renderer is not ready. Inspect its reported error.';return;}
-  w.document.getElementById('reset-max')?.click();w.focus();w.document.getElementById('world')?.focus();
-  const events=button.dataset.scenario==='movement'?[[0,'KeyD',1],[12,'Space',1],[13,'Space',0],[70,'KeyD',0],[80,'KeyA',1],[92,'Space',1],[93,'Space',0],[150,'KeyA',0]]:Array.from({length:8},(_,i)=>[[i*18,'KeyG',1],[i*18+1,'KeyG',0]]).flat();
+  w.document.getElementById(button.dataset.scenario==='settlement'?'reset-world':'reset-max')?.click();w.focus();w.document.getElementById('world')?.focus();
+  const events=button.dataset.scenario==='movement'?[[0,'KeyD',1],[12,'Space',1],[13,'Space',0],[70,'KeyD',0],[80,'KeyA',1],[92,'Space',1],[93,'Space',0],[150,'KeyA',0]]:button.dataset.scenario==='settlement'?[[0,'KeyG',1],[1,'KeyG',0]]:Array.from({length:8},(_,i)=>[[i*18,'KeyG',1],[i*18+1,'KeyG',0]]).flat();
   const token=launchToken;
   state.textContent='Starting sequence after the reset frame.';
   w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>{
     if(token!==launchToken)return;
-    run={name:button.dataset.scenario,start:w.__dm.player?.ticks||0,events,cursor:0,end:button.dataset.scenario==='movement'?180:270,startedAt:new Date().toISOString()};state.textContent=`Running ${run.name}. Keep game frame focused.`;
+    run={name:button.dataset.scenario,start:w.__dm.player?.ticks||0,events,cursor:0,end:button.dataset.scenario==='movement'?180:button.dataset.scenario==='settlement'?360:270,startedAt:new Date().toISOString()};state.textContent=`Running ${run.name}. Keep game frame focused.`;
   }));
 };
 function sample(now){
@@ -27,7 +27,7 @@ function sample(now){
   if(d){
     if(run){const tick=(d.player?.ticks||0)-run.start;
       if(tick<0){stop('Sequence stopped because simulation reset.');}
-      else{while(run && run.cursor<run.events.length && run.events[run.cursor][0]<=tick){const [,code,down]=run.events[run.cursor++];key(code,!!down);}if(run && tick>=run.end)stop('Sequence complete. Review the receipt and image.');}
+      else{while(run && run.cursor<run.events.length && run.events[run.cursor][0]<=tick){const [,code,down]=run.events[run.cursor++];key(code,!!down);}if(run && tick>=run.end){const b=d.boom||[];stop(run.name==='settlement'?`Sequence complete. ${b[0]||0} blast; ${b[1]||0} removed, ${b[6]||0} returned, ${b[4]||0} active, ${b[5]||0} queued. This is an observed browser run, not the exhaustive material oracle.`:'Sequence complete. Review the receipt and image.');}}
     }
     if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
       const boom=d.boom||d.destruction||{};

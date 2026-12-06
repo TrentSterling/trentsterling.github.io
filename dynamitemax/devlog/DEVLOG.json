@@ -247,6 +247,39 @@
           "url": "https://tront.xyz/dynamitemax/"
         }
       ]
+    },
+    {
+      "id": "settlement-local-capacity",
+      "date": "2026-12-06",
+      "version": "v0.0.6 candidate",
+      "kind": "development",
+      "title": "Counting rubble was not enough",
+      "body": [
+        "The earlier build kept an honest material ledger, but one ordinary throw left rubble stranded in the queue. Of 29,237 removed cells, only 12,197 returned to the world; 17,040 remained pending at tick 3,600. An intermediate correction returned 17,051 and still left 12,186 queued. Keeping those failed experiments explains why a passing mass total was not the finish line.",
+        "The correction uses small 4x4x4 local material reservoirs, collision against active fragment occupancy and reserved placement capacity. The same strict throw now returns all 29,237 cells to actual terrain by tick 228, after the blast at tick 66. Independent checks found no active or pending remainder, no unsupported settled components, no stale or duplicate faces, no player overlap and no damage to permanent bedrock. Reset reproduces the original world. This is settlement evidence for this fixture, not a structural-collapse model.",
+        "Active fragments remain capped at 192, and their rendered shapes follow actual occupied cells, materials and depth slabs. The memory tradeoff remains 8,978,432 bytes, up from 4,521,984. A further correction excludes actual player cells during deposition instead of rejecting the entire fragment box. In the latest continuous 360-throw run, 355 detonations had occurred at tick 3,600; 7,329 cells remained pending and 4,820 active, with 954,751 cumulatively deposited. The earlier 379,882-pending result belongs to the superseded broad-exclusion experiment. These sustained-load numbers still do not prove every bombardment eventually drains.",
+        "The latest local runtime totals 72,273 raw bytes, 27,158 gzip and 23,927 Brotli, measured as separately compressed files rather than network transfer. The lab now has a One bomb then settle control and visible receipt. Earlier browser checks passed all three renderers and that lab control, but they predate the final player-cell deposition correction; final browser, production and adversarial recovery checks remain pending. Human enjoyment, physical tablet/Xbox tests and exact Library-master synchronization remain open; progression stays unlinked.",
+        "The stronger tests found two more edge cases: an oversized no-settlement box around Max and fragments resting on the lower world boundary without recognizing it as support. Both were corrected. Independent multi-blast tests now conserve every material, prevent fragment overlap and finish settlement after Max moves clear or uses safe recovery. Material blocked by the player remains retained instead of being erased or deposited through him. Stationary drain failures are recorded separately from successful recovery."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/settlement-corrected-local.png",
+          "alt": "Actual local WebGPU temple after the corrected single-throw settlement run, showing returned sandstone at the left central column",
+          "label": "Corrected single-throw final state, local pre-version-bump capture (HUD still v0.0.5); not published v0.0.6",
+          "type": "runtime",
+          "provenance": "reports/settlement-corrected-final.png; matched reports/settlement-corrected-browser.json",
+          "sha256": "1b12760b91e4a06e1cb38a481ac9a55f951b8bf28e354bcfbb0f00b9c24d1e79"
+        },
+        {
+          "src": "assets/settlement-v006-gameplay.png",
+          "alt": "Actual v0.0.6 WebGPU gameplay capture showing carved sandstone and voxel rubble after repeated dynamite throws",
+          "label": "Local v0.0.6 repeated-explosion gameplay, captured by browser regression",
+          "type": "runtime",
+          "provenance": "reports/browser-local-v006-release/webgpu-desktop.png",
+          "sha256": "cf275b9db73358c226b6950ec55f6de9ace8d936e5e85754fc94110813fbc30f"
+        }
+      ],
+      "links": []
     }
   ],
   "snapshot": {
