@@ -757,6 +757,27 @@
           "url": "https://tront.xyz/dynamitemax/playtest/"
         }
       ]
+    },
+    {
+      "id": "controller-reconnect",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "The first throw after reconnecting",
+      "summary": "A replacement controller no longer inherits the old held throw button.",
+      "body": [
+        "A synthetic controller fixture exposed a small but concrete input failure: disconnecting while X was held left the throw edge latched. The first X press on a replacement controller was ignored. The failing regression receipt is retained.",
+        "Controller loss, identity changes and unavailable input now clear all controller button edges. The replacement first press queues one throw; continuing to hold X does not repeat it. Browser checks exercise actual accepted Rust throws with a synthetic Gamepad API across WebGPU, WebGL2 and CPU rendering.",
+        "The simulation and terrain are unchanged. Synthetic controller checks are not physical Xbox qualification, and this fix makes no human enjoyment claim. Fresh-player Golden Room feedback remains pending."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/controller-v022.png",
+          "alt": "Actual Golden Room runtime after automated throw and controller replacement checks",
+          "label": "Actual browser regression capture",
+          "type": "runtime",
+          "provenance": "reports/browser-local-controller-reconnect/verification.json; controller input is synthetic"
+        }
+      ]
     }
   ],
   "snapshot": {
