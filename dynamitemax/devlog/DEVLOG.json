@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "title": "Dynamite Max: Fifteen Years in the Making",
+  "author": "Trent Sterling / Tront",
+  "subtitle": "A game about digging through ruins, including the ruins of my own game development history.",
+  "updated": "2026-12-06",
+  "entries": [
+    {
+      "id": "flash-origins",
+      "date": "2010–2013",
+      "kind": "archive",
+      "title": "Before WebGPU, there was Flash",
+      "body": [
+        "Dynamite Max started as a 2.5D Flash game. I was using ActionScript 3, Papervision3D and Box2D to build Egyptian temples out of textured cubes. There were ropes, explosives, physical objects, dynamic lighting and a level editor.",
+        "The original character was a strange little papercraft experiment. The ambition was already there: a world that was fun to mess with, not just look at. Fifteen years later, that idea deserves another shot."
+      ],
+      "commentary": "This isn't a remake of the original game. It's a chance to finish exploring an idea I've had since the Flash days.",
+      "artifacts": [
+        {
+          "src": "assets/flash-temple.webp",
+          "alt": "An early Flash Dynamite Max temple with decorated stone blocks and a small character",
+          "label": "Original Flash game screenshot",
+          "type": "historical",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        },
+        {
+          "src": "assets/flash-video-frames.webp",
+          "alt": "Contact sheet of frames from the original gameplay video",
+          "label": "Recovered gameplay video frames",
+          "type": "historical",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        }
+      ],
+      "links": [
+        {
+          "label": "Original Dynamite Max portfolio entry",
+          "url": "https://tront.xyz/blog/posts/dynamite-max/"
+        },
+        {
+          "label": "Original gameplay footage",
+          "url": "https://www.youtube.com/watch?v=9jyXvl8VUQA"
+        }
+      ],
+      "commentaryStatus": "draft"
+    },
+    {
+      "id": "buttloads-2015",
+      "date": "2015",
+      "kind": "archive",
+      "title": "BUTTLOADS! and the joy of digging",
+      "body": [
+        "During Bacon Game Jam 09, I made BUTTLOADS!, a mining game with a humanoid character instead of the usual mining vehicle. Digging, jetpack flight, oxygen, shops, explosives and the promise of going deeper were the heart of it.",
+        "This is the other half of the new Dynamite Max. I want the exploration and progression of a mining game combined with the physical playground of the original temple game."
+      ],
+      "commentary": "The character, the digging and the explosions belong in the same game.",
+      "artifacts": [
+        {
+          "src": "assets/buttloads-mining.webp",
+          "alt": "Original BUTTLOADS mining gameplay with glowing blocks and fragments",
+          "label": "BUTTLOADS! gameplay",
+          "type": "historical",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        },
+        {
+          "src": "assets/buttloads-shop.webp",
+          "alt": "Original in-game shop displaying bombs, oxygen and a shovel",
+          "label": "The original shop",
+          "type": "historical",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        }
+      ],
+      "links": [
+        {
+          "label": "Bacon Game Jam portfolio entry",
+          "url": "https://tront.xyz/blog/posts/bacon-game-jam-buttloads/"
+        }
+      ],
+      "commentaryStatus": "draft"
+    },
+    {
+      "id": "new-direction",
+      "date": "2026-12-06",
+      "kind": "design",
+      "title": "A new Dynamite Max",
+      "body": [
+        "The project began as a discussion about Buttloads 2.5, then grew into a spiritual successor to both older games. The world is a three-meter-thick 3D volume viewed from the side. Every meter is divided into 16 cubed microvoxels. The goal is to dig, explore, destroy and eventually leave a persistent physical history behind.",
+        "These early concept images show the direction, not features that have shipped. The current engine is starting much smaller."
+      ],
+      "commentary": "Big ambitions, tiny builds. I want to make the actual game fun instead of spending forever building an engine.",
+      "artifacts": [
+        {
+          "src": "assets/concept-blast.webp",
+          "alt": "Generated visual concept of a dramatic voxel temple treasure blast",
+          "label": "Generated visual target — not gameplay",
+          "type": "concept",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        }
+      ],
+      "links": [],
+      "commentaryStatus": "draft"
+    },
+    {
+      "id": "first-render",
+      "date": "2026-12-06",
+      "kind": "release",
+      "version": "v0.0.1",
+      "title": "The temple comes back to life",
+      "body": [
+        "The first hosted build uses Rust compiled to WebAssembly, a tiny WebGPU bridge and procedural sandstone geometry. The first hardware run exposed a shader error: target was a reserved WGSL keyword. Renaming it fixed the problem.",
+        "The corrected temple rendered on my NVIDIA desktop at a displayed 60 FPS. That was a real browser run, not a generated concept image or a controlled GPU benchmark."
+      ],
+      "commentary": "There it is. A real game-shaped thing in a browser again.",
+      "artifacts": [
+        {
+          "src": "assets/foundation-webgpu.webp",
+          "alt": "Developer's desktop screenshot of the working WebGPU temple and Max",
+          "label": "First confirmed hardware render",
+          "type": "runtime",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        }
+      ],
+      "links": [],
+      "commentaryStatus": "draft"
+    },
+    {
+      "id": "first-movement",
+      "date": "2026-12-06",
+      "kind": "release",
+      "version": "v0.0.2",
+      "title": "Max learns to walk again",
+      "body": [
+        "Max can walk, jump, land and collide with voxel terrain. The production WebGPU runtime was reported at 17,487 bytes gzip. Optional WebGL2 and CPU renderers were separated so the production path stays tiny.",
+        "The software test route made interactive development possible even when the cloud browser exposed no GPU adapter. Keyboard and touch input were exercised in the browser; Xbox input was checked synthetically, with real controller and tablet testing still outstanding."
+      ],
+      "commentary": "Okay. He walks. The temple is right there. Give me some frickin' bombs already.",
+      "artifacts": [
+        {
+          "src": "assets/movement-software.webp",
+          "alt": "Actual published software-rendered playable temple build",
+          "label": "Published v0.0.2 software test capture",
+          "type": "runtime",
+          "provenance": "Supplied Dynamite Max devlog migration package"
+        }
+      ],
+      "links": [
+        {
+          "label": "Play current Dynamite Max",
+          "url": "https://dynamite-max.trentster222.chatgpt.site/"
+        }
+      ],
+      "commentaryStatus": "draft"
+    },
+    {
+      "id": "boom-next",
+      "date": "2026-12-06",
+      "kind": "development",
+      "title": "The next thing needs to explode",
+      "body": [
+        "The next playable milestone is dynamite: actual voxel removal, updated collision, satisfying feedback and a resettable temple. The first Rust destruction module has been drafted, but it has not been compiled, integrated or deployed. It is not yet a playable feature.",
+        "This journal is also the beginning of the game's own archaeology: old screenshots, concept art, builds and developer commentary preserved as the project evolves."
+      ],
+      "commentary": "The whole point of this game is to play with the world. Enough staring at the temple.",
+      "artifacts": [],
+      "links": [],
+      "commentaryStatus": "draft"
+    },
+    {
+      "id": "source-recovered-github",
+      "date": "2026-12-06",
+      "kind": "development",
+      "version": "v0.0.2 recovery",
+      "title": "The source survives the move",
+      "body": [
+        "The actual Sites repository was recovered, including the playable v0.0.2 commit and its preceding history. A full Git bundle and the original migration packages were preserved before work continued. The obsolete JavaScript prototype remains archival material.",
+        "The private GitHub repository now retains that history. Local rebuild checks passed for the complete voxel surface, analytic tile-seam fixtures, fixed-step movement and synthetic inputs. The migrated production build at tront.xyz/dynamitemax/ was then verified in a browser through WebGPU, WebGL2 and CPU test paths. This preserves the baseline; it is not physical tablet or controller qualification."
+      ],
+      "artifacts": [],
+      "links": [
+        {
+          "label": "Play the GitHub-hosted game",
+          "url": "https://tront.xyz/dynamitemax/"
+        }
+      ]
+    },
+    {
+      "id": "operation-boom-local",
+      "date": "2026-12-06",
+      "kind": "development",
+      "version": "v0.0.3 integration",
+      "title": "The temple finally explodes",
+      "body": [
+        "The first BOOM integration adds throwable dynamite and real volumetric edits across all three physical slabs. Permanent bedrock is protected. Material accounting separates settled occupancy, bounded active fragments and an explicit pending queue. The active fragment limit is 192. This is a destruction and settlement milestone, not a structural-collapse simulation.",
+        "Local browser input checks passed independently through WebGPU, WebGL2 and CPU test modes. Movement now includes five-tick coyote time and jump buffering. The temple received a visual pass, but generated concept art remains a target rather than implementation evidence.",
+        "The tests caught a reset replay failure caused by the original-world state and it was fixed. Captures also revealed an oversized footer obscuring the scene; the layout was corrected. The release still needs deployment verification, physical tablet and controller runs, and a human assessment of whether the explosions and traversal feel good."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/boom-golden-room-local.png",
+          "alt": "Actual local WebGPU first frame of the v0.0.3 sandstone temple with golden trim, bridge, vines, Max and compact throw controls",
+          "label": "Local v0.0.3 WebGPU first frame, before destruction; not a production capture",
+          "type": "runtime",
+          "provenance": "reports/browser-local-boom-final/webgpu-pristine.png",
+          "sha256": "97b01010ff024a05b2ec33cc2ca274ff4eadddda0ed32fdcbd4f54cb5fd5110f"
+        }
+      ],
+      "links": []
+    }
+  ],
+  "snapshot": {
+    "source": "Supplied Dynamite Max devlog migration package",
+    "reviewed": "2026-12-06",
+    "libraryMasterSynchronized": false
+  }
+}

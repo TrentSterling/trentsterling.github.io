@@ -86,6 +86,7 @@ export function createWebGL2(canvas, mesh, count, onError) {
     return {
       maxDimension: Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0], gl.getParameter(gl.MAX_VIEWPORT_DIMS)[1]),
       adapter,
+      setMesh(next,n) {mesh=next;count=n;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.DYNAMIC_DRAW);},
       resize(width, height) { gl.viewport(0, 0, width, height); },
       draw(camera) {
         gl.uniform4fv(uniform, camera); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

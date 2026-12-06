@@ -1,0 +1,42 @@
+const $=id=>document.getElementById(id), frame=$('game'), held=new Set();
+let run=null,lastReceipt=null,lastUpdate=0,launchToken=0;
+const state=$('run-state');
+function game(){return frame.contentWindow;}
+function key(code,down){const w=game();w.dispatchEvent(new w.KeyboardEvent(down?'keydown':'keyup',{code,key:code==='Space'?' ':code.replace('Key','').toLowerCase(),bubbles:true}));if(down)held.add(code);else held.delete(code);}
+function stop(message='Stopped.'){launchToken++;for(const code of [...held])key(code,false);run=null;state.textContent=message;}
+function load(){stop('Loading renderer.');frame.src=`../?renderer=${encodeURIComponent($('renderer').value)}`;}
+$('renderer').onchange=load;
+$('stop').onclick=()=>stop();
+$('reset').onclick=()=>{stop();const d=game().document;const reset=d.getElementById('reset-world')||d.getElementById('reset-temple');if(reset){reset.click();state.textContent='World reset requested.';}else{frame.src=frame.src;state.textContent='Reloading original world.';}};
+const views={golden:[-12,14,1],front:[0,0,1],depth:[-35,28,1],close:[-12,14,1.65]};
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{const w=game();const values=views[button.dataset.view];for(const[id,value]of ['yaw','pitch','zoom'].map((id,i)=>[id,values[i]])){const input=w.document.getElementById(id);if(input){input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));}}state.textContent=`Camera preset: ${button.textContent}.`;};
+for(const button of document.querySelectorAll('[data-scenario]'))button.onclick=()=>{
+  stop();const w=game(),d=w.__dm;
+  if(!d?.ready){state.textContent='Renderer is not ready. Inspect its reported error.';return;}
+  w.document.getElementById('reset-max')?.click();w.focus();w.document.getElementById('world')?.focus();
+  const events=button.dataset.scenario==='movement'?[[0,'KeyD',1],[12,'Space',1],[13,'Space',0],[70,'KeyD',0],[80,'KeyA',1],[92,'Space',1],[93,'Space',0],[150,'KeyA',0]]:Array.from({length:8},(_,i)=>[[i*18,'KeyG',1],[i*18+1,'KeyG',0]]).flat();
+  const token=launchToken;
+  state.textContent='Starting sequence after the reset frame.';
+  w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>{
+    if(token!==launchToken)return;
+    run={name:button.dataset.scenario,start:w.__dm.player?.ticks||0,events,cursor:0,end:button.dataset.scenario==='movement'?180:270,startedAt:new Date().toISOString()};state.textContent=`Running ${run.name}. Keep game frame focused.`;
+  }));
+};
+function sample(now){
+  const d=game()?.__dm;
+  if(d){
+    if(run){const tick=(d.player?.ticks||0)-run.start;
+      if(tick<0){stop('Sequence stopped because simulation reset.');}
+      else{while(run && run.cursor<run.events.length && run.events[run.cursor][0]<=tick){const [,code,down]=run.events[run.cursor++];key(code,!!down);}if(run && tick>=run.end)stop('Sequence complete. Review the receipt and image.');}
+    }
+    if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
+      const boom=d.boom||d.destruction||{};
+      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,boom,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
+      if(!run && state.textContent==='Loading renderer.'&&d.ready)state.textContent='Ready. Choose a controlled view or action sequence.';
+    }
+  }
+  requestAnimationFrame(sample);
+}
+$('download').onclick=()=>{if(!lastReceipt)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lastReceipt,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=`dynamite-lab-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+window.addEventListener('pagehide',()=>stop());
+load();requestAnimationFrame(sample);

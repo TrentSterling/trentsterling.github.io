@@ -5,47 +5,55 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#102b31">
   <meta name="description" content="Dynamite Max: a tiny Rust and WebGPU microvoxel rendering foundation by Tront.">
-  <title>Dynamite Max · Foundation</title>
+  <title>Dynamite Max Â· Foundation</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <canvas id="world" tabindex="0" aria-label="Dynamite Max. Move with A and D or the arrow keys, jump with Space. Drag to rotate the camera."></canvas>
   <header>
-    <div class="eyebrow">TRONT / FOUNDATION <span>v0.0.2</span></div>
+    <div class="eyebrow">TRONT / GOLDEN ROOM <span>v0.0.3</span></div>
     <h1>DYNAMITE <strong>MAX</strong></h1>
-    <p>Sandstone temple <span class="dot">·</span> 16³ microvoxels / metre</p>
+    <p>Sandstone temple <span class="dot">Â·</span> 16Â³ microvoxels / metre</p>
   </header>
   <aside class="performance" aria-label="Renderer measurements">
-    <output id="performance">Starting renderer…</output>
-    <span id="mesh">Rust → WASM → WebGPU</span>
+    <output id="performance">Starting rendererâ€¦</output>
+    <span id="mesh">Rust â†’ WASM â†’ WebGPU</span>
     <span id="backend-note" hidden></span>
     <details id="diagnostics"><summary>Renderer details</summary><div id="diagnostic-values">Waiting for the first frame.</div></details>
   </aside>
-  <section id="message" role="status"><span class="loading"></span><p>Carving the temple…</p></section>
+  <section id="message" role="status"><span class="loading"></span><p>Carving the templeâ€¦</p></section>
   <footer>
     <div class="play-controls" role="group" aria-label="Move Max">
       <button type="button" data-move="-1" aria-label="Move Max left" aria-pressed="false">Left</button>
       <button type="button" data-move="1" aria-label="Move Max right" aria-pressed="false">Right</button>
       <button type="button" id="jump">Jump</button>
-      <button type="button" id="reset-max">Reset Max</button>
+      <button type="button" id="throw">Throw</button>
+      <button type="button" id="reset-world">Reset Temple</button>
+
+
+      <button type="button" id="camera-toggle" aria-expanded="false" aria-controls="camera-controls">Camera</button>
     </div>
-    <p class="play-hint">Move: A/D or arrow keys <span>·</span> Jump: Space <span>·</span> Xbox: left stick + A</p>
+    <p class="play-hint">Move: A/D or arrow keys <span>Â·</span> Jump: Space <span>Â·</span> Throw: G / Xbox X / Reset: R</p>
+    <div id="camera-controls" hidden>
     <div class="slab-row">
       <span class="depth">3 m depth</span>
       <div class="slabs" role="group" aria-label="Visible physical depth slabs">
-        <button type="button" data-slab="0" aria-pressed="true" title="Toggle foreground slab, 0–1 metre">Front</button>
-        <button type="button" data-slab="1" aria-pressed="true" title="Toggle gameplay slab, 1–2 metres">Play</button>
-        <button type="button" data-slab="2" aria-pressed="true" title="Toggle rear slab, 2–3 metres">Rear</button>
+        <button type="button" data-slab="0" aria-pressed="true" title="Toggle foreground slab, 0â€“1 metre">Front</button>
+        <button type="button" data-slab="1" aria-pressed="true" title="Toggle gameplay slab, 1â€“2 metres">Play</button>
+        <button type="button" data-slab="2" aria-pressed="true" title="Toggle rear slab, 2â€“3 metres">Rear</button>
       </div>
-      <button type="button" id="camera-toggle" aria-expanded="false" aria-controls="camera-controls">Camera</button>
+
       <button type="button" id="reset" title="Reset camera and visible slabs">Reset view</button>
     </div>
-    <div id="camera-controls" hidden>
-      <label>Angle <output id="yaw-value">−12°</output><input id="yaw" aria-label="Camera angle" type="range" min="-40" max="40" step="1" value="-12"></label>
-      <label>Tilt <output id="pitch-value">14°</output><input id="pitch" aria-label="Camera tilt" type="range" min="0" max="45" step="1" value="14"></label>
-      <label>Zoom <output id="zoom-value">1.00×</output><input id="zoom" aria-label="Camera zoom" type="range" min="0.65" max="3" step="0.01" value="1"></label>
+
+<button type="button" id="reset-max">Reset Max</button>
+<button type="button" id="sound" aria-pressed="true">Sound on</button>
+      <label>Angle <output id="yaw-value">âˆ’12Â°</output><input id="yaw" aria-label="Camera angle" type="range" min="-40" max="40" step="1" value="-12"></label>
+      <label>Tilt <output id="pitch-value">14Â°</output><input id="pitch" aria-label="Camera tilt" type="range" min="0" max="45" step="1" value="14"></label>
+      <label>Zoom <output id="zoom-value">1.00Ã—</output><input id="zoom" aria-label="Camera zoom" type="range" min="0.65" max="3" step="0.01" value="1"></label>
     </div>
-    <p class="hint">Drag to orbit <span>·</span> scroll / pinch to zoom <span>·</span> shift-drag to pan</p>
+    <p class="hint secondary-hint">Drag to orbit <span>Â·</span> scroll / pinch to zoom <span>Â·</span> shift-drag to pan</p>
+    <nav class="archive-links"><a href="./devlog/">Devlog</a><a href="./devlog/museum/">Museum</a><a href="./lab/">Lab</a></nav>
     <p id="controller-hint" class="hint" hidden></p>
   </footer>
   <script type="module" src="./main.js"></script>

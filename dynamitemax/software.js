@@ -27,6 +27,7 @@ export function createSoftware(canvas, mesh, count) {
     maxDimension: 32768,
     adapter: { vendor: 'CPU', architecture: 'JavaScript', description: 'Barycentric rasterizer · Canvas2D pixel presentation', device: '', isFallbackAdapter: true },
     stats,
+    setMesh(next,n) {mesh=next;count=n;dirty=true;},
     invalidate() { dirty = true; },
     resize(displayWidth, displayHeight) {
       const scale = Math.min(1, 720 / displayWidth, 480 / displayHeight);

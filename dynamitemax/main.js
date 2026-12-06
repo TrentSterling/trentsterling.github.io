@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const diagnostics = window.__dm = {
-  version: '0.0.2', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.3', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
@@ -14,33 +14,34 @@ let activeBackend = null, frameRequest = 0, resizeObserver = null;
 function updateDetails() {
   const d = diagnostics, adapter = d.adapter || {}, kb = n => `${((n || 0) / 1024).toFixed(1)} KiB`;
   const lines = [
-    `Renderer: ${d.renderer} · Rust/WASM ${d.wasmExecuted ? 'executed' : 'starting'}`,
+    `Renderer: ${d.renderer} Â· Rust/WASM ${d.wasmExecuted ? 'executed' : 'starting'}`,
     ...(d.compatibilityReason ? [`Compatibility: ${d.compatibilityReason}`, 'Compatibility/software rendering verifies function, not hardware performance.'] : []),
     `Adapter: ${[adapter.vendor, adapter.architecture, adapter.description].filter(Boolean).join(' / ') || 'not reported'}`,
     `Adapter path: ${d.adapterPath || 'none available'}`,
     ...d.adapterAttempts.map(a => `  ${a.path}: ${a.result}`),
     `Fallback adapter: ${adapter.isFallbackAdapter == null ? 'not reported' : adapter.isFallbackAdapter ? 'yes' : 'no'}`,
-    `Grid: ${(d.grid || []).join(' × ')} cells`,
+    `Grid: ${(d.grid || []).join(' Ã— ')} cells`,
     `Slabs: 1 m front + 1 m play + 1 m rear`,
     `Occupied front / play / rear: ${(d.occupiedPerSlab || []).map(n => n.toLocaleString()).join(' / ')}`,
     `Mesh: ${(d.quads || 0).toLocaleString()} quads`,
+    `BOOM: ${d.boom?.[0]||0} blasts / ${d.fragments||0} active fragments / ${d.boom?.[5]||0} queued material cells / ${d.boom?.[6]||0} settled`,
     `Rust module: ${kb(d.wasmBytes)} raw`,
-    `HTTP bodies (${d.transfer?.entryCount || 0}/${d.transfer?.expectedEntryCount || 4} entries): ${kb(d.transfer?.decodedBodyBytes)} decoded · ${kb(d.transfer?.encodedBodyBytes)} encoded`,
+    `HTTP bodies (${d.transfer?.entryCount || 0}/${d.transfer?.expectedEntryCount || 4} entries): ${kb(d.transfer?.decodedBodyBytes)} decoded Â· ${kb(d.transfer?.encodedBodyBytes)} encoded`,
     `HTTP transfer incl. headers: ${kb(d.transfer?.transferBytes)}; zero can mean cache/unavailable`,
     `WASM linear memory: ${kb(d.wasmMemoryBytes)}`,
     `Terrain arena: ${kb(d.terrainBytes)}`,
     `GPU mesh: ${kb(d.gpuMeshBytes)}`,
-    ...(d.software ? [`CPU raster: ${d.software.width} × ${d.software.height} · ${d.software.rasterMs.toFixed(1)} ms`, `CPU buffers: ${kb(d.software.bufferBytes)} · ${d.software.rasterFrames} rasterized / ${d.software.cachedFrames} cached frames`, 'CPU test rAF cadence is not renderer throughput or GPU validation.'] : []),
+    ...(d.software ? [`CPU raster: ${d.software.width} Ã— ${d.software.height} Â· ${d.software.rasterMs.toFixed(1)} ms`, `CPU buffers: ${kb(d.software.bufferBytes)} Â· ${d.software.rasterFrames} rasterized / ${d.software.cachedFrames} cached frames`, 'CPU test rAF cadence is not renderer throughput or GPU validation.'] : []),
     `Meshing: ${(d.generationMs || 0).toFixed(1)} ms`,
     `CPU ${d.software ? 'frame work' : 'encode/submit'}: ${d.cpuSubmitMs.toFixed(2)} ms`,
     `Frame interval: ${d.frameMs.toFixed(2)} ms`,
-    `Viewport: ${d.viewport?.width || 0} × ${d.viewport?.height || 0} px`,
-    `Max: ${(d.player.x || 0).toFixed(2)} m X · ${(d.player.feetY || 0).toFixed(2)} m feet · ${d.player.grounded ? 'grounded' : 'airborne'}`,
-    `Rust simulation: ${d.simulationHz} Hz · ${d.player.ticks || 0} ticks · ${d.simulationDroppedSeconds.toFixed(3)} s catch-up dropped`,
+    `Viewport: ${d.viewport?.width || 0} Ã— ${d.viewport?.height || 0} px`,
+    `Max: ${(d.player.x || 0).toFixed(2)} m X Â· ${(d.player.feetY || 0).toFixed(2)} m feet Â· ${d.player.grounded ? 'grounded' : 'airborne'}`,
+    `Rust simulation: ${d.simulationHz} Hz Â· ${d.player.ticks || 0} ticks Â· ${d.simulationDroppedSeconds.toFixed(3)} s catch-up dropped`,
     `Controller: ${d.gamepad.connected ? d.gamepad.id : d.gamepad.supported ? 'not detected; press a controller button' : 'Gamepad API unavailable'}`,
     `Controller mapping: ${d.gamepad.connected ? d.gamepad.mapping || 'unmapped; camera input disabled' : 'standard Xbox layout'}`,
-    'Xbox: left stick move · A jump · right stick camera · LT/RT zoom · Y reset view',
-    `Frames: ${d.frames} · Errors: ${d.errors.length}`,
+    'Xbox: left stick move Â· A jump Â· right stick camera Â· LT/RT zoom Â· Y reset view',
+    `Frames: ${d.frames} Â· Errors: ${d.errors.length}`,
     'Frame interval and CPU submission are not GPU execution time.'
   ];
   $('diagnostic-values').textContent = lines.join('\n');
@@ -97,9 +98,9 @@ struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @
 
 function syncControls() {
   for (const id of ['yaw', 'pitch', 'zoom']) $(id).value = camera[id];
-  $('yaw-value').value = `${Math.round(camera.yaw)}°`;
-  $('pitch-value').value = `${Math.round(camera.pitch)}°`;
-  $('zoom-value').value = `${camera.zoom.toFixed(2)}×`;
+  $('yaw-value').value = `${Math.round(camera.yaw)}Â°`;
+  $('pitch-value').value = `${Math.round(camera.pitch)}Â°`;
+  $('zoom-value').value = `${camera.zoom.toFixed(2)}Ã—`;
 }
 for (const id of ['yaw', 'pitch', 'zoom']) $(id).oninput = e => { camera[id] = +e.target.value; syncControls(); };
 $('camera-toggle').onclick = e => {
@@ -122,10 +123,11 @@ function resetCamera() {
 $('reset').onclick = () => { resetCamera(); canvas.focus({ preventScroll: true }); inputFocused = true; };
 const heldKeys = new Set(), touchDirections = new Map();
 const SIM_STEP = 1 / 60;
+let throwQueued=false, gamepadThrowDown=false, audio=null, muted=false;
 let playerCore = null, jumpQueued = false, gamepadAxis = 0, gamepadJumpDown = false;
 let inputFocused = document.hasFocus(), simAccumulator = 0, simPrevious = 0;
 function clearMovementInput() {
-  heldKeys.clear(); touchDirections.clear(); jumpQueued = false; gamepadAxis = 0; gamepadJumpDown = false;
+  heldKeys.clear(); touchDirections.clear(); throwQueued=false; gamepadThrowDown=false; jumpQueued = false; gamepadAxis = 0; gamepadJumpDown = false;
   simAccumulator = 0; simPrevious = 0;
   for (const button of document.querySelectorAll('[data-move]')) button.setAttribute('aria-pressed', 'false');
 }
@@ -142,6 +144,8 @@ function advancePlayer(now) {
   let steps = 0;
   while (simAccumulator >= SIM_STEP && steps < 5) {
     playerCore.player_tick(movementAxis(), jumpQueued ? 1 : 0);
+    if (throwQueued) { const accepted=playerCore.boom_throw?.(); if(accepted)diagnostics.throws=(diagnostics.throws||0)+1; throwQueued=false; }
+    playerCore.boom_tick?.();
     jumpQueued = false; simAccumulator -= SIM_STEP; steps++;
   }
   if (simAccumulator >= SIM_STEP) {
@@ -149,12 +153,14 @@ function advancePlayer(now) {
     diagnostics.simulationDroppedSeconds += discarded; simAccumulator %= SIM_STEP;
   }
 }
-const moveKeys = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space']);
+const moveKeys = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyG', 'KeyR']);
 window.addEventListener('keydown', event => {
   if (!moveKeys.has(event.code) || event.target.closest?.('input,select,textarea,[contenteditable="true"]')) return;
   if (event.code === 'Space' && event.target.closest?.('button')) return;
   event.preventDefault(); inputFocused = true;
   if (event.code === 'Space' && !heldKeys.has(event.code)) jumpQueued = true;
+  if(event.code==='KeyG' && !heldKeys.has(event.code)) queueThrow();
+  if(event.code==='KeyR' && !heldKeys.has(event.code)) resetWorld();
   heldKeys.add(event.code);
 });
 window.addEventListener('keyup', event => heldKeys.delete(event.code));
@@ -182,6 +188,24 @@ for (const button of document.querySelectorAll('[data-move]')) {
 $('jump').addEventListener('pointerdown', event => { event.preventDefault(); inputFocused = true; jumpQueued = true; });
 $('jump').onclick = event => { if (event.detail === 0) { inputFocused = true; jumpQueued = true; } };
 $('reset-max').onclick = () => { playerCore?.player_reset(); clearMovementInput(); canvas.focus({ preventScroll: true }); inputFocused = true; activeBackend?.invalidate?.(); };
+function armAudio() {
+  if(!audio && typeof window.AudioContext==='function') audio=new AudioContext();
+  audio?.resume?.();
+}
+function queueThrow() { throwQueued=true; inputFocused=true; armAudio(); }
+function resetWorld() { if(!playerCore)return; playerCore.world_reset(); clearMovementInput(); diagnostics.resets=(diagnostics.resets||0)+1; canvas.focus({preventScroll:true});inputFocused=true; }
+$('throw').addEventListener('pointerdown',e=>{e.preventDefault();queueThrow();});
+$('throw').onclick=e=>{if(e.detail===0)queueThrow();};
+$('reset-world').onclick=resetWorld;
+$('sound').onclick=()=>{armAudio();muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-pressed',String(!muted));};
+function explosionSound() {
+  if(!audio||muted)return;const now=audio.currentTime;
+  const osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(120,now);osc.frequency.exponentialRampToValueAtTime(28,now+.35);
+  gain.gain.setValueAtTime(.32,now);gain.gain.exponentialRampToValueAtTime(.001,now+.45);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.46);
+  const noise=audio.createBuffer(1,Math.floor(audio.sampleRate*.22),audio.sampleRate),samples=noise.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(1-i/samples.length)**2;
+  const src=audio.createBufferSource(),ng=audio.createGain();src.buffer=noise;ng.gain.value=.2;src.connect(ng);ng.connect(audio.destination);src.start();
+}
 const GAMEPAD_DEADZONE = .18;
 let gamepadResetDown = false;
 function stickAxis(value = 0) {
@@ -205,11 +229,12 @@ function pollGamepad(dt) {
     gamepadResetDown = false; gamepadJumpDown = false;
     const hint = $('controller-hint');
     hint.hidden = !pad;
-    hint.textContent = pad?.mapping === 'standard' ? 'Xbox: left stick move · A jump · right stick camera · LT/RT zoom · Y reset view' : 'Controller mapping is unavailable for movement.';
+    hint.textContent = pad?.mapping === 'standard' ? 'Xbox: left stick move Â· A jump Â· right stick camera Â· LT/RT zoom Â· Y reset view' : 'Controller mapping is unavailable for movement.';
     updateDetails();
   }
   if (!pad || pad.mapping !== 'standard') { gamepadAxis = 0; gamepadJumpDown = false; return; }
   gamepadAxis = stickAxis(pad.axes[0]);
+  const throwing=!!pad.buttons[2]?.pressed;if(throwing&&!gamepadThrowDown)queueThrow();gamepadThrowDown=throwing;
   const jump = !!pad.buttons[0]?.pressed;
   if (jump && !gamepadJumpDown) jumpQueued = true;
   gamepadJumpDown = jump;
@@ -320,7 +345,7 @@ async function createWebGPU(adapter, core, count) {
     primitive: { topology: 'triangle-list', cullMode: 'none' },
     depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }
   });
-  vertices = device.createBuffer({ size: count * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+  vertices = device.createBuffer({ size: (core.stat(13)+2048) * 16, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
   diagnostics.gpuMeshBytes = count * 16;
   device.queue.writeBuffer(vertices, 0, core.memory.buffer, core.mesh_ptr(), count * 16);
   uniform = device.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -328,6 +353,7 @@ async function createWebGPU(adapter, core, count) {
   return {
     maxDimension: device.limits.maxTextureDimension2D,
     adapter: diagnostics.adapter,
+    setMesh(mesh,n) {count=n;device.queue.writeBuffer(vertices,0,mesh);},
     resize(width, height) {
       depth?.destroy(); depth = device.createTexture({ size: [width, height], format: 'depth24plus', usage: GPUTextureUsage.RENDER_ATTACHMENT });
     },
@@ -368,7 +394,7 @@ async function start() {
   diagnostics.tileCount = stats[3]; diagnostics.mixedTiles = stats[4];
   diagnostics.occupiedPerSlab = stats.slice(5, 8); diagnostics.quadsPerSlab = stats.slice(8, 11);
   diagnostics.cosmeticQuads = stats[11]; diagnostics.terrainBytes = stats[12]; diagnostics.overflow = stats[14];
-  const count = core.mesh_count();
+  let count = core.mesh_count();
   diagnostics.quads = count; diagnostics.triangles = count * 2;
   captureTransfer();
   if (!adapter && requested === 'webgpu') throw new Error('Strict WebGPU mode: no adapter is available. Rust/WASM executed successfully; no compatibility renderer was loaded.');
@@ -379,7 +405,7 @@ async function start() {
     activeBackend = createSoftware(canvas, new Uint32Array(core.memory.buffer, core.mesh_ptr(), count * 4), count);
     diagnostics.adapter = activeBackend.adapter; diagnostics.software = activeBackend.stats;
     diagnostics.adapterPath = 'CPU test rasterizer';
-    const note = $('backend-note'); note.hidden = false; note.textContent = 'CPU functional QA · GPU unverified';
+    const note = $('backend-note'); note.hidden = false; note.textContent = 'CPU functional QA Â· GPU unverified';
   } else if (adapter) activeBackend = await createWebGPU(adapter, core, count);
   else {
     diagnostics.renderer = 'WebGL2 compatibility';
@@ -389,7 +415,7 @@ async function start() {
     diagnostics.adapter = activeBackend.adapter;
     diagnostics.adapterPath = 'WebGL2 compatibility';
     const note = $('backend-note'); note.hidden = false;
-    note.textContent = diagnostics.adapter.isFallbackAdapter ? 'Software rendering · functional QA' : 'Compatibility path · hardware not qualified';
+    note.textContent = diagnostics.adapter.isFallbackAdapter ? 'Software rendering Â· functional QA' : 'Compatibility path Â· hardware not qualified';
   }
   const backend = activeBackend;
   diagnostics.meshBytes = count * 16;
@@ -410,6 +436,8 @@ async function start() {
     }
     resizePending = false;
   };
+  const effects=document.createElement('canvas');effects.className='effects';document.body.append(effects);const paint=effects.getContext('2d');
+  let meshRevision=-1, fxTick=-1, lastBlasts=0, flash=0, particles=[];
   let previous = 0, lastStats = 0, frameTotal = 0, cpuTotal = 0, samples = 0;
   const worldWidth = stats[0] / 16, worldHeight = stats[1] / 16;
   const render = now => {
@@ -418,6 +446,21 @@ async function start() {
     pollGamepad(previous ? Math.min(Math.max((now - previous) / 1000, 0), .05) : 0);
     advancePlayer(now);
     const cpuStart = performance.now();
+    const tick=core.player_state(5), revision=core.world_revision();
+    if(revision!==meshRevision||tick!==fxTick){
+      count=core.mesh_count();const fxCount=core.effects_count();
+      const combined=new Uint32Array((count+fxCount)*4);
+      combined.set(new Uint32Array(core.memory.buffer,core.mesh_ptr(),count*4));
+      combined.set(new Uint32Array(core.memory.buffer,core.effects_ptr(),fxCount*4),count*4);
+      backend.setMesh(combined,count+fxCount);meshRevision=revision;fxTick=tick;
+      diagnostics.quads=count;diagnostics.fragments=core.boom_state(3);diagnostics.bombs=core.boom_state(2);
+      diagnostics.boom=Array.from({length:12},(_,i)=>core.boom_state(i));diagnostics.worldRevision=revision;
+      $('mesh').textContent=`${count.toLocaleString()} quads / ${diagnostics.renderer}`;
+    }
+    const blasts=core.boom_state(0);
+    if(blasts>lastBlasts){flash=.3;explosionSound();const x=core.boom_state(8)/16,y=core.boom_state(9)/16,z=core.boom_state(10)/16;
+      for(let i=0;i<42;i++){const a=i*2.39996;particles.push({x,y,z,vx:Math.cos(a)*(2+i%5),vy:Math.sin(a)*5+3,life:.6+i%7*.08});}particles=particles.slice(-168);
+    } else if(blasts<lastBlasts){particles=[];flash=0;}lastBlasts=blasts;
     const aspect = width / height, yaw = camera.yaw * Math.PI / 180, pitch = camera.pitch * Math.PI / 180;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const scale = 2 / (Math.max(worldHeight + 4, (worldWidth + 4) / aspect) / camera.zoom);
@@ -426,14 +469,23 @@ async function start() {
     for (let i = 0; i < 9; i++) playerState[i] = core.player_state(i);
     data[16] = playerState[6]; data[17] = playerState[7]; data[18] = playerState[8]; data[19] = 0;
     Object.assign(diagnostics.player, { x: playerState[0], feetY: playerState[1], vx: playerState[2], vy: playerState[3], grounded: !!playerState[4], ticks: playerState[5] });
+    const frameDt=previous?Math.min((now-previous)/1000,.05):0;
+    flash=Math.max(0,flash-frameDt);if(flash>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){data[12]+=Math.sin(now*.14)*flash*.16;data[13]+=Math.cos(now*.17)*flash*.10;}
     backend.draw(data);
+    const cw=canvas.clientWidth,ch=canvas.clientHeight;if(effects.width!==cw||effects.height!==ch){effects.width=cw;effects.height=ch;}
+    paint.clearRect(0,0,cw,ch);
+    const project=(x,y,z)=>{const dx=x-data[12],dy=y-data[13],dz=z-data[14];return [(1+(dx*data[0]+dy*data[1]+dz*data[2])*data[3])*cw/2,(1-(dx*data[4]+dy*data[5]+dz*data[6])*data[7])*ch/2];};
+    for(const p of particles){p.life-=frameDt;p.x+=p.vx*frameDt;p.y+=p.vy*frameDt;p.vy-=14*frameDt;const q=project(p.x,p.y,p.z);paint.globalAlpha=Math.min(1,p.life*2);paint.fillStyle=p.life>.65?'#ffe5a0':'#d59950';paint.fillRect(q[0],q[1],3,3);}
+    particles=particles.filter(p=>p.life>0);paint.globalAlpha=1;
+    if(flash>0){const q=project(core.boom_state(8)/16,core.boom_state(9)/16,core.boom_state(10)/16);const radius=(.32-flash)*240+8;paint.strokeStyle=`rgba(255,218,142,${flash*2})`;paint.lineWidth=3;paint.beginPath();paint.arc(q[0],q[1],radius,0,Math.PI*2);paint.stroke();}
+    diagnostics.cosmeticParticles=particles.length;
     if (diagnostics.errors.length) return;
     const cpuMs = performance.now() - cpuStart;
     if (previous && now > previous) { frameTotal += now - previous; cpuTotal += cpuMs; samples++; }
     previous = now; diagnostics.frames++;
     if (now - lastStats >= 750 && samples) {
       diagnostics.frameMs = frameTotal / samples; diagnostics.fps = 1000 / diagnostics.frameMs; diagnostics.cpuSubmitMs = cpuTotal / samples;
-      $('performance').textContent = `${Math.round(diagnostics.fps)} ${diagnostics.software ? 'rAF/s' : 'FPS'} · ${diagnostics.frameMs.toFixed(1)} ms`;
+      $('performance').textContent = `${Math.round(diagnostics.fps)} ${diagnostics.software ? 'rAF/s' : 'FPS'} Â· ${diagnostics.frameMs.toFixed(1)} ms`;
       $('performance').title = diagnostics.software ? `Animation-frame cadence; unchanged images are reused. Last CPU raster ${diagnostics.software.rasterMs.toFixed(1)} ms. Not GPU or uncached rendering throughput.` : `Measured animation-frame interval; CPU encode/submit ${diagnostics.cpuSubmitMs.toFixed(2)} ms. Not GPU execution time.`;
       updateDetails();
       frameTotal = cpuTotal = samples = 0; lastStats = now;
@@ -441,7 +493,7 @@ async function start() {
     if (!diagnostics.ready) {
       diagnostics.ready = true; diagnostics.startupMs = performance.now() - began;
       document.documentElement.dataset.ready = 'true'; message.hidden = true;
-      $('mesh').textContent = `${count.toLocaleString()} quads · ${diagnostics.renderer}${diagnostics.adapter.isFallbackAdapter ? ' (software)' : ''}`;
+      $('mesh').textContent = `${count.toLocaleString()} quads Â· ${diagnostics.renderer}${diagnostics.adapter.isFallbackAdapter ? ' (software)' : ''}`;
       updateDetails();
     }
     frameRequest = requestAnimationFrame(render);

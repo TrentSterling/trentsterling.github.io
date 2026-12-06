@@ -10,3 +10,17 @@
 @media(max-width:600px){#backend-note{max-width:140px;font-size:.75rem}}
 .software-link{color:#f3ce8e;font-size:.875rem;padding:10px 14px;border:1px solid #a4bfb140;border-radius:7px;text-decoration:none}.software-link:hover{background:#29443d}
 .play-controls{display:flex;gap:7px;justify-content:center}.play-controls button{min-width:54px;min-height:44px;font-size:.875rem}.play-controls button[aria-pressed="true"]{background:#466555;color:#fff2c7}#jump{background:#b17634;color:#fff3d4;border-color:#d0a260}.play-hint{font-size:.875rem;color:#b6c9b8;text-align:center;max-width:480px;line-height:1.5;margin:8px 0 12px}.play-hint span{color:#63897b;padding:0 3px}@media(max-width:600px){.slab-row{flex-wrap:wrap}.play-hint{max-width:320px}}
+
+.effects{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.play-controls{flex-wrap:wrap}#throw{background:#bb482b;color:#fff4d9}.archive-links{display:flex;gap:16px;justify-content:center;margin-top:8px}.archive-links a{color:#e8c789;font-size:14px}header,footer,.performance{z-index:2}
+
+/* Keep Max and the crater visible: primary controls occupy one compact strip. */
+footer{bottom:max(10px,env(safe-area-inset-bottom));padding:8px 10px;max-width:calc(100% - 20px)}
+.play-hint{margin:5px 0 0;font-size:12px;max-width:none}
+.secondary-hint,#controller-hint{display:none!important}
+.archive-links{position:fixed;right:14px;bottom:100px;gap:12px;margin:0}
+footer .archive-links{position:static;display:none}
+#camera-controls{grid-template-columns:repeat(3,1fr);max-width:550px;max-height:42vh;overflow:auto;padding:10px 0}
+#camera-controls .slab-row{grid-column:1/-1}
+footer:has(#camera-controls:not([hidden])) .archive-links{display:flex}
+.play-controls{flex-wrap:nowrap;gap:5px}.play-controls button{padding:6px 10px;min-width:44px}
+@media(max-width:600px){.play-controls{flex-wrap:wrap}.play-controls button{min-height:44px}.play-hint{font-size:11px}header p{display:none}h1{font-size:1.3rem}header{top:16px}.performance #mesh{display:none}}
