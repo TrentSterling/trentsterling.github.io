@@ -542,6 +542,40 @@
           "url": "https://tront.xyz/dynamitemax/lab/"
         }
       ]
+    },
+    {
+      "id": "warm-stone-cool-depth",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Warm stone, cool depth",
+      "summary": "A six-color change separates the temple from its surroundings.",
+      "body": [
+        "The concept artwork uses warm architecture against cooler depth and clear turquoise accents. In the actual Golden Room, rear stone, foliage and turquoise had drifted toward similar muted greens. This pass changes six palette entries: cooler rear geology, clearer turquoise and greener foliage. Sandstone, gold and Max retain their colors.",
+        "The paired images below use the same camera and untouched geometry. They are real runtime captures from the candidate experiment, whose page still displayed v0.0.14. Geometry, ambient occlusion, occupancy, player state and material ledgers matched across WebGPU, WebGL2 and CPU at pristine, blast and settlement boundaries. A separate 900-tick comparison and exact reset also passed.",
+        "This is an editorial improvement in color separation, not proof of player enjoyment. It does not provide the dense carvings, emissive accents or complete adventure in the visual references. The generated concept remains a target, not implementation evidence. Older replay files remain tied to their exact historical WASM binary."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/palette-v015-baseline.png",
+          "alt": "Controlled pristine Golden Room baseline palette comparison",
+          "label": "Actual runtime: baseline palette",
+          "type": "runtime",
+          "provenance": "Controlled palette experiment built with v0.0.14 page metadata; reports/browser-local-palette-candidate/palette.json; SHA256 0536d6b77dee3d8a8b17d5574cfadc836d8f21df1f45bd105bd0db6ecaca3e63"
+        },
+        {
+          "src": "assets/palette-v015-candidate.png",
+          "alt": "Controlled pristine Golden Room candidate palette comparison",
+          "label": "Actual runtime: candidate palette",
+          "type": "runtime",
+          "provenance": "Controlled palette experiment built with v0.0.14 page metadata; reports/browser-local-palette-candidate/palette.json; SHA256 8e3cb29a276f82043954a8b17b107c9c8c708976f2c2a68828c33e109a255f9d"
+        }
+      ],
+      "links": [
+        {
+          "label": "Play the Golden Room",
+          "url": "https://tront.xyz/dynamitemax/"
+        }
+      ]
     }
   ],
   "snapshot": {
