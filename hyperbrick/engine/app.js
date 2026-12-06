@@ -13,7 +13,7 @@ import { encodePortable, decodePortable, stageRestore } from './living/checkpoin
 import { QUALITY_PRESETS } from './quality.js';
 const $ = id => document.getElementById(id);
 const names = ['Air','Grass','Soil','Stone','Timber','Leaves','Sand','Water','Red brick','Metal','Light','Wildflower','Wheat stalk','Golden grain','Plaster','Slate','Path'];
-const CELL = .025, VERSION = '0.5.0', MAX_UNDO_BYTES = 256*1024*1024;
+const CELL = .025, VERSION = '0.5.1', MAX_UNDO_BYTES = 256*1024*1024;
 let uiBound = false, forceCPU = new URLSearchParams(location.search).get('reference') === '1';
 let world, renderer, snapshot, currentSlot, busy = false, buildPending = false, buildPromise = null, buildAnchor = null, buildAngles = null, buildSerial = 0;
 let play = false, fly = false, job = false, tool = 'harvest', target = null, saveTimer, toastTimer, autosavePending = false, saveFailure = null;

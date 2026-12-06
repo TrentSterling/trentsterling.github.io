@@ -84,3 +84,17 @@ Two matched 60-second traces used the production excavation handler, a fixed 192
 Removing a duplicate synchronous display rebuild reduced edit-handler p95 from 140.5 to 72.1 ms, edit-to-render completion p95 from 306.2 to 217.2 ms, and the worst sampled frame interval from 166.7 to 66.8 ms. This is one controlled A/B pair, not a general frame-rate guarantee. Completion latency remains too high, and the game has not qualified for sustained 60 or 120 FPS.
 
 The current slice also includes portable paired saves, so exported worlds retain money, contracts, equipment and player pose. Potato, Standard and Overdrive select rendering budgets while preserving the same canonical world and material resolution. Their target frame rates remain goals.
+
+---
+
+# v0.5.1: doing less work for the same hole
+
+The next excavation pass preserves every material cell and changes how the CPU visits and records them. Sphere rows reuse immutable edit bricks, unchanged generator values are reused, and support-column invalidation is staged once per brick run. Rejected transactions do not alter the support cache.
+
+A separate comparison against the frozen published WASM passed 566 cases across both living-world generators, all four scenes, clipped spheres, material replacement, reload, rejection, harvest, excavated support, settlement and delivery. Fifty matched CPU checkpoints also preserve byte-identical reports and saves. Large-brush median CPU time fell from 35.4 to 18.6 ms in that trace.
+
+## The visible effect
+
+Fresh matched 60-second browser traces on the local NVIDIA WebGPU adapter performed the same 60 excavations and changed 25,058,687 cells. Their final canonical saves match exactly. Edit-handler p95 fell from 55.5 to 31.5 ms, edit-to-render p95 from 184.2 to 149.1 ms, and sampled frame-interval p99 from 33.3 to 16.9 ms.
+
+These results compare the two fresh runs with each other. They are one A/B pair at fixed 1080p, not a general performance guarantee. Browser frame intervals are not completed GPU frame rate or display latency. Remaining worker completion and GPU costs still need attention; 60/120 FPS acceptance remains open.

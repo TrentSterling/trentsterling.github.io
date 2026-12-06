@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "editorialSha256": "506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a",
+  "editorialSha256": "0733ca3e00efd5fe07c2279e26c1a2dfba826dde1b00fb2dab204379e9d85537",
   "source": "HYPERBRICK_DEVLOG.md",
   "deploymentStatus": "local build; Site publication requires authorized deployment",
   "files": {
     "index.html": {
-      "bytes": 9521,
-      "sha256": "24bd558119a5fe5e084751128b2462313bcc2aa8d95b7e325ed9c15e46437c4c"
+      "bytes": 10951,
+      "sha256": "764757b2bd2cf288613c2fb09de2969dc2d7eb1df07f85c9567cf2c0d7e687e8"
     },
     "devlog.md": {
-      "bytes": 7583,
-      "sha256": "506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a"
+      "bytes": 8986,
+      "sha256": "0733ca3e00efd5fe07c2279e26c1a2dfba826dde1b00fb2dab204379e9d85537"
     },
-    "history/506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a.md": {
-      "bytes": 7583,
-      "sha256": "506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a"
+    "history/0733ca3e00efd5fe07c2279e26c1a2dfba826dde1b00fb2dab204379e9d85537.md": {
+      "bytes": 8986,
+      "sha256": "0733ca3e00efd5fe07c2279e26c1a2dfba826dde1b00fb2dab204379e9d85537"
     },
     "media/v040-farm-overview.webp": {
       "bytes": 376922,
@@ -24,9 +24,9 @@
       "bytes": 227586,
       "sha256": "2e2aa7c1dc137f4ba88e3cb33725407cf48fd3b499e4308a79c4cb762cfaf5bf"
     },
-    "history/506d3266cfe9baa5ea42efc094a86ed7ecfbeb571e5bc6a1bc95f3a36e914a8a.json": {
+    "history/0733ca3e00efd5fe07c2279e26c1a2dfba826dde1b00fb2dab204379e9d85537.json": {
       "bytes": 554,
-      "sha256": "fb5259974de6e52d87317d31e10a537ed9fcce3d2efbf37471b724250c19c24e"
+      "sha256": "07bb8bc59997c1a09bdeace758608cee0033b177e0e3930b7765db53f0c32401"
     }
   }
 }
