@@ -3,7 +3,7 @@ const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const poseState = { ticks:0, facing:1, lastAcceptedThrowTick:-Infinity };
 const diagnostics = window.__dm = {
-  version: '0.0.18', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.19', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   audio: { scheduledThrows:0, scheduledExplosions:0, impactEvents:0, scheduledImpacts:0, activeVoices:0, maxVoices:8, muted:false, errors:[] },
@@ -404,7 +404,7 @@ function captureTransfer() {
   if (navigation) selected.set('index.html', navigation);
   for (const entry of performance.getEntriesByType('resource')) {
     const url = new URL(entry.name, location.href), name = url.pathname.split('/').pop();
-    if (url.origin === location.origin && ['style.css', 'main.js', 'actor-pose.js', 'core.wasm', 'webgl2.js', 'software.js'].includes(name)) selected.set(name, entry);
+    if (url.origin === location.origin && ['style.css', 'main.js', 'actor-pose.js', 'core.wasm', 'instant.wasm', 'soft.wasm', 'webgl2.js', 'software.js'].includes(name)) selected.set(name, entry);
   }
   const files = [...selected].map(([name, entry]) => ({ name, encodedBodySize: entry.encodedBodySize || 0, decodedBodySize: entry.decodedBodySize || 0, transferSize: entry.transferSize || 0 }));
   diagnostics.transfer = {
@@ -481,7 +481,11 @@ async function start() {
   diagnostics.foregroundReveal = { enabled: foregroundReveal, mode: 'foreground-dither', radiusMetres: [.75,1.15], retainedPixelFraction: .25, changesCollision: false };
   diagnostics.rendererRequest = ['webgpu', 'webgl2', 'software'].includes(requested) ? requested : 'auto';
   if (!navigator.gpu) diagnostics.adapterAttempts.push({ path: 'WebGPU API', result: 'not exposed' });
-  const [adapter, response] = await Promise.all([requested !== 'webgl2' && requested !== 'software' && navigator.gpu ? requestAdapter() : null, fetch('./core.wasm')]);
+  const tuningQuery=new URLSearchParams(location.search);
+  const movementPreset=tuningQuery.get('lab')==='replay' && ['instant','soft'].includes(tuningQuery.get('movement')) ? tuningQuery.get('movement') : 'baseline';
+  diagnostics.movementPreset=movementPreset;
+  const coreUrl=movementPreset==='baseline'?'./core.wasm':`./lab/movement/${movementPreset}.wasm`;
+  const [adapter, response] = await Promise.all([requested !== 'webgl2' && requested !== 'software' && navigator.gpu ? requestAdapter() : null, fetch(coreUrl)]);
   if (!response.ok) throw new Error(`The Rust module could not be loaded (${response.status}).`);
   const bytes = await response.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes);

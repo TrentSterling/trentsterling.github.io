@@ -666,6 +666,34 @@
           "url": "https://tront.xyz/dynamitemax/devlog/builds/"
         }
       ]
+    },
+    {
+      "id": "compare-the-feel",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Compare the feel",
+      "summary": "Three horizontal response presets share one exact experiment in the lab.",
+      "body": [
+        "The ordinary game keeps its current acceleration and braking. The developer lab adds independently loaded Rust variants with instant response or a slower curve. Top speed, jump, collision and destruction rules stay the same. The question is whether different horizontal response helps positioning or feels more weighty; neither alternative is assumed better.",
+        "One button replays the same 180 commands through the selected preset. Each binary has its own native expected result and exact replay identity. A second button resumes free play. In this scenario, instant response reaches a higher ledge while the other curves finish below it. That is an observable difference to evaluate, not evidence of enjoyment.",
+        "All three presets pass 1200-tick real-room collision and reset checks. Default behavior matches v0.0.18 over 900 paired simulation ticks. Nine browser preset/renderer combinations reproduce their native expected results. Recordings are regenerated without timestamps so identical build inputs do not create timestamp-only changes.",
+        "Review caught a delayed download that could restart replay after Stop, incomplete transfer accounting for optional binaries, and gaps in expected-identity checking. These were corrected before publication. Human preference, physical tablet/controller qualification and the complete adventure remain pending."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/movement-presets-v019.png",
+          "alt": "Actual movement experiment in the developer lab with the slower response preset selected",
+          "label": "Actual browser movement comparison",
+          "type": "runtime",
+          "provenance": "reports/browser-local-movement-reviewed/movement.json; pre-release local screenshot"
+        }
+      ],
+      "links": [
+        {
+          "label": "Compare movement in the lab",
+          "url": "https://tront.xyz/dynamitemax/lab/"
+        }
+      ]
     }
   ],
   "snapshot": {

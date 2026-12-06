@@ -4,8 +4,9 @@ const state=$('run-state');
 function game(){return frame.contentWindow;}
 function key(code,down){const w=game();w.dispatchEvent(new w.KeyboardEvent(down?'keydown':'keyup',{code,key:code==='Space'?' ':code.replace('Key','').toLowerCase(),bubbles:true}));if(down)held.add(code);else held.delete(code);}
 function stop(message='Stopped.'){launchToken++;for(const code of [...held])key(code,false);run=null;state.textContent=message;}
-function load(){stop('Loading renderer.');frame.src=`../?lab=replay&renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}&pose=${encodeURIComponent($('pose').value)}&ao=${encodeURIComponent($('ao').value)}`;}
+function load(){stop('Loading renderer.');frame.src=`../?lab=replay&movement=${encodeURIComponent($('movement').value)}&renderer=${encodeURIComponent($('renderer').value)}&occlusion=${encodeURIComponent($('occlusion').value)}&pose=${encodeURIComponent($('pose').value)}&ao=${encodeURIComponent($('ao').value)}`;}
 $('renderer').onchange=load;
+$('movement').onchange=load;
 $('occlusion').onchange=load;
 $('pose').onchange=load;
 $('ao').onchange=load;
@@ -47,7 +48,7 @@ function sample(now){
     }
     if(now-lastUpdate>500){lastUpdate=now;lastReceipt={capturedAt:new Date().toISOString(),url:frame.src,method:'Same-origin developer lab, synthetic command sequences',sequence:run?{name:run.name,startTick:run.start,nextEvent:run.cursor}:null,completedSequence:lastSequence,physicalDeviceQualified:false,diagnostics:d.snapshot?d.snapshot():JSON.parse(JSON.stringify(d))};
       const boom=d.boom||d.destruction||{};
-      $('receipt').textContent=JSON.stringify({version:d.version,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,actorPose:d.actorPose,ambientOcclusion:d.ambientOcclusion,audio:d.audio,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
+      $('receipt').textContent=JSON.stringify({version:d.version,movementPreset:d.movementPreset,ready:d.ready,renderer:d.renderer,adapter:d.adapter,frames:d.frames,frameMs:d.frameMs,cpuSubmitMs:d.cpuSubmitMs,player:d.player,actorPose:d.actorPose,ambientOcclusion:d.ambientOcclusion,audio:d.audio,playtest:d.playtest,boom,completedSequence:lastSequence,meshQuads:d.quads,memoryBytes:d.wasmMemoryBytes,errors:d.errors},null,2);
       if(!run && state.textContent==='Loading renderer.'&&d.ready)state.textContent='Ready. Choose a controlled view or action sequence.';
     }
   }
@@ -61,7 +62,7 @@ function focusGame(){game().focus();game().document.getElementById('world')?.foc
 let replayError='';
 async function replayAction(action){
   stop();replayError='';
-  try{const api=game().__dmReplay;if(!api)throw new Error('Wait for the lab renderer.');await action(api);focusGame();}
+  try{const api=game().__dmReplay;if(!api)throw new Error('Wait for the lab renderer.');if(await action(api)!==false)focusGame();}
   catch(error){replayError=error.message;$('replay-state').textContent=replayError;}
 }
 $('record').onclick=()=>replayAction(api=>api.record());
@@ -76,3 +77,14 @@ $('replay-load').onchange=event=>replayAction(async api=>{
   try{if(file.size>2000000)throw new Error('Recording exceeds 2 MB.');await api.replay(JSON.parse(await file.text()));}finally{event.target.value='';}
 });
 setInterval(()=>{const s=game().__dmReplay?.status;if(s)$('replay-state').textContent=replayError||JSON.stringify(s,null,2);},250);
+
+$('movement-compare').onclick=()=>replayAction(async api=>{
+ const token=launchToken,preset=$('movement').value;
+ const response=await fetch(`./movement/${preset}.json`);
+ if(!response.ok)throw new Error('Movement comparison recording could not be loaded.');
+ const recording=await response.json();
+ if(token!==launchToken||game().__dmReplay!==api)return false;
+ await api.replay(recording);
+});
+
+$('movement-free').onclick=()=>{stop('Free play with selected movement preset.');game().__dmReplay?.cancel();focusGame();};

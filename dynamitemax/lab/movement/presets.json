@@ -1,0 +1,28 @@
+{
+  "experiment": "Horizontal response only; fixed top speed4.5m/s, jump7.5m/s, gravity20m/s2 and five-tick forgiveness unchanged.",
+  "hypothesis": "Instant response may improve precise positioning; slower acceleration may improve perceived weight. Only player comparison can decide preference.",
+  "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+  "baseline": {
+    "acceleration": 28,
+    "braking": 36
+  },
+  "presets": [
+    {
+      "id": "instant",
+      "cfg": "movement_instant",
+      "acceleration": null,
+      "braking": null,
+      "sha256": "99d193d2cabbb6d9def19bd5db9b5547f80efbfd5ebd8685bacc1fe49a444081",
+      "bytes": 31300
+    },
+    {
+      "id": "soft",
+      "cfg": "movement_soft",
+      "acceleration": 14,
+      "braking": 18,
+      "sha256": "3181c9485cd76fafa6dbe8cf7af99331bf38ddba51434310ddf46642e0509da6",
+      "bytes": 31348
+    }
+  ],
+  "humanPreferenceVerified": false
+}
