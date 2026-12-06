@@ -7,7 +7,7 @@
   "entries": [
     {
       "id": "flash-origins",
-      "date": "2010â€“2013",
+      "date": "2010–2013",
       "kind": "archive",
       "title": "Before WebGPU, there was Flash",
       "body": [
@@ -91,7 +91,7 @@
         {
           "src": "assets/concept-blast.webp",
           "alt": "Generated visual concept of a dramatic voxel temple treasure blast",
-          "label": "Generated visual target â€” not gameplay",
+          "label": "Generated visual target — not gameplay",
           "type": "concept",
           "provenance": "Supplied Dynamite Max devlog migration package"
         }
@@ -226,6 +226,25 @@
         {
           "label": "Developer lab",
           "url": "https://tront.xyz/dynamitemax/lab/"
+        }
+      ]
+    },
+    {
+      "id": "golden-room-production-verified",
+      "date": "2026-12-06",
+      "version": "v0.0.5",
+      "kind": "release",
+      "title": "The live build, checked as a player sees it",
+      "body": [
+        "The v0.0.4 production build passed actual Chrome WebGPU, WebGL2 and CPU-mode input tests plus the developer lab. Its served WASM exactly matched the Linux GitHub Actions artifact; the same binary passed the 360-blast stress test. A fresh Windows clone also built successfully and passed geometry checks; host build hashes are recorded separately.",
+        "Screenshot review then caught mojibake punctuation in the interface and two journal labels. This text-only correction uses explicit UTF-8 and adds a permanent encoding gate. Automated functional success did not catch that visual defect; inspecting actual pixels did.",
+        "The Golden Room remains a playable experiment. Human enjoyment, physical tablet and Xbox qualification, complete settlement and advanced progression are still pending. The exact Library master is inaccessible through current tools; this is a reviewed published snapshot, not a claimed cloud synchronization."
+      ],
+      "artifacts": [],
+      "links": [
+        {
+          "label": "Play Dynamite Max",
+          "url": "https://tront.xyz/dynamitemax/"
         }
       ]
     }

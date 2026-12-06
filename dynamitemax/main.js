@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('world'), message = $('message');
 const camera = { yaw: -12, pitch: 14, zoom: 1, panX: 0, panY: 0 };
 const diagnostics = window.__dm = {
-  version: '0.0.4', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
+  version: '0.0.5', ready: false, renderer: 'WebGPU', errors: [], adapterAttempts: [], camera,
   frames: 0, fps: 0, frameMs: 0, cpuSubmitMs: 0, visibleSlabs: 7,
   gamepad: { supported: typeof navigator.getGamepads === 'function', connected: false, id: '', mapping: '', index: -1 },
   player: {}, simulationHz: 60, simulationDroppedSeconds: 0,
@@ -14,34 +14,34 @@ let activeBackend = null, frameRequest = 0, resizeObserver = null;
 function updateDetails() {
   const d = diagnostics, adapter = d.adapter || {}, kb = n => `${((n || 0) / 1024).toFixed(1)} KiB`;
   const lines = [
-    `Renderer: ${d.renderer} Â· Rust/WASM ${d.wasmExecuted ? 'executed' : 'starting'}`,
+    `Renderer: ${d.renderer} · Rust/WASM ${d.wasmExecuted ? 'executed' : 'starting'}`,
     ...(d.compatibilityReason ? [`Compatibility: ${d.compatibilityReason}`, 'Compatibility/software rendering verifies function, not hardware performance.'] : []),
     `Adapter: ${[adapter.vendor, adapter.architecture, adapter.description].filter(Boolean).join(' / ') || 'not reported'}`,
     `Adapter path: ${d.adapterPath || 'none available'}`,
     ...d.adapterAttempts.map(a => `  ${a.path}: ${a.result}`),
     `Fallback adapter: ${adapter.isFallbackAdapter == null ? 'not reported' : adapter.isFallbackAdapter ? 'yes' : 'no'}`,
-    `Grid: ${(d.grid || []).join(' Ã— ')} cells`,
+    `Grid: ${(d.grid || []).join(' × ')} cells`,
     `Slabs: 1 m front + 1 m play + 1 m rear`,
     `Occupied front / play / rear: ${(d.occupiedPerSlab || []).map(n => n.toLocaleString()).join(' / ')}`,
     `Mesh: ${(d.quads || 0).toLocaleString()} quads`,
     `BOOM: ${d.boom?.[0]||0} blasts / ${d.fragments||0} active fragments / ${d.boom?.[5]||0} queued material cells / ${d.boom?.[6]||0} settled`,
     `Rust module: ${kb(d.wasmBytes)} raw`,
-    `HTTP bodies (${d.transfer?.entryCount || 0}/${d.transfer?.expectedEntryCount || 4} entries): ${kb(d.transfer?.decodedBodyBytes)} decoded Â· ${kb(d.transfer?.encodedBodyBytes)} encoded`,
+    `HTTP bodies (${d.transfer?.entryCount || 0}/${d.transfer?.expectedEntryCount || 4} entries): ${kb(d.transfer?.decodedBodyBytes)} decoded · ${kb(d.transfer?.encodedBodyBytes)} encoded`,
     `HTTP transfer incl. headers: ${kb(d.transfer?.transferBytes)}; zero can mean cache/unavailable`,
     `WASM linear memory: ${kb(d.wasmMemoryBytes)}`,
     `Terrain arena: ${kb(d.terrainBytes)}`,
     `GPU mesh: ${kb(d.gpuMeshBytes)}`,
-    ...(d.software ? [`CPU raster: ${d.software.width} Ã— ${d.software.height} Â· ${d.software.rasterMs.toFixed(1)} ms`, `CPU buffers: ${kb(d.software.bufferBytes)} Â· ${d.software.rasterFrames} rasterized / ${d.software.cachedFrames} cached frames`, 'CPU test rAF cadence is not renderer throughput or GPU validation.'] : []),
+    ...(d.software ? [`CPU raster: ${d.software.width} × ${d.software.height} · ${d.software.rasterMs.toFixed(1)} ms`, `CPU buffers: ${kb(d.software.bufferBytes)} · ${d.software.rasterFrames} rasterized / ${d.software.cachedFrames} cached frames`, 'CPU test rAF cadence is not renderer throughput or GPU validation.'] : []),
     `Meshing: ${(d.generationMs || 0).toFixed(1)} ms`,
     `CPU ${d.software ? 'frame work' : 'encode/submit'}: ${d.cpuSubmitMs.toFixed(2)} ms`,
     `Frame interval: ${d.frameMs.toFixed(2)} ms`,
-    `Viewport: ${d.viewport?.width || 0} Ã— ${d.viewport?.height || 0} px`,
-    `Max: ${(d.player.x || 0).toFixed(2)} m X Â· ${(d.player.feetY || 0).toFixed(2)} m feet Â· ${d.player.grounded ? 'grounded' : 'airborne'}`,
-    `Rust simulation: ${d.simulationHz} Hz Â· ${d.player.ticks || 0} ticks Â· ${d.simulationDroppedSeconds.toFixed(3)} s catch-up dropped`,
+    `Viewport: ${d.viewport?.width || 0} × ${d.viewport?.height || 0} px`,
+    `Max: ${(d.player.x || 0).toFixed(2)} m X · ${(d.player.feetY || 0).toFixed(2)} m feet · ${d.player.grounded ? 'grounded' : 'airborne'}`,
+    `Rust simulation: ${d.simulationHz} Hz · ${d.player.ticks || 0} ticks · ${d.simulationDroppedSeconds.toFixed(3)} s catch-up dropped`,
     `Controller: ${d.gamepad.connected ? d.gamepad.id : d.gamepad.supported ? 'not detected; press a controller button' : 'Gamepad API unavailable'}`,
     `Controller mapping: ${d.gamepad.connected ? d.gamepad.mapping || 'unmapped; camera input disabled' : 'standard Xbox layout'}`,
-    'Xbox: left stick move Â· A jump Â· right stick camera Â· LT/RT zoom Â· Y reset view',
-    `Frames: ${d.frames} Â· Errors: ${d.errors.length}`,
+    'Xbox: left stick move · A jump · right stick camera · LT/RT zoom · Y reset view',
+    `Frames: ${d.frames} · Errors: ${d.errors.length}`,
     'Frame interval and CPU submission are not GPU execution time.'
   ];
   $('diagnostic-values').textContent = lines.join('\n');
@@ -98,9 +98,9 @@ struct Output { @builtin(position) position: vec4f, @location(0) color: vec3f, @
 
 function syncControls() {
   for (const id of ['yaw', 'pitch', 'zoom']) $(id).value = camera[id];
-  $('yaw-value').value = `${Math.round(camera.yaw)}Â°`;
-  $('pitch-value').value = `${Math.round(camera.pitch)}Â°`;
-  $('zoom-value').value = `${camera.zoom.toFixed(2)}Ã—`;
+  $('yaw-value').value = `${Math.round(camera.yaw)}°`;
+  $('pitch-value').value = `${Math.round(camera.pitch)}°`;
+  $('zoom-value').value = `${camera.zoom.toFixed(2)}×`;
 }
 for (const id of ['yaw', 'pitch', 'zoom']) $(id).oninput = e => { camera[id] = +e.target.value; syncControls(); };
 $('camera-toggle').onclick = e => {
@@ -229,7 +229,7 @@ function pollGamepad(dt) {
     gamepadResetDown = false; gamepadJumpDown = false;
     const hint = $('controller-hint');
     hint.hidden = !pad;
-    hint.textContent = pad?.mapping === 'standard' ? 'Xbox: left stick move Â· A jump Â· right stick camera Â· LT/RT zoom Â· Y reset view' : 'Controller mapping is unavailable for movement.';
+    hint.textContent = pad?.mapping === 'standard' ? 'Xbox: left stick move · A jump · right stick camera · LT/RT zoom · Y reset view' : 'Controller mapping is unavailable for movement.';
     updateDetails();
   }
   if (!pad || pad.mapping !== 'standard') { gamepadAxis = 0; gamepadJumpDown = false; return; }
@@ -405,7 +405,7 @@ async function start() {
     activeBackend = createSoftware(canvas, new Uint32Array(core.memory.buffer, core.mesh_ptr(), count * 4), count);
     diagnostics.adapter = activeBackend.adapter; diagnostics.software = activeBackend.stats;
     diagnostics.adapterPath = 'CPU test rasterizer';
-    const note = $('backend-note'); note.hidden = false; note.textContent = 'CPU functional QA Â· GPU unverified';
+    const note = $('backend-note'); note.hidden = false; note.textContent = 'CPU functional QA · GPU unverified';
   } else if (adapter) activeBackend = await createWebGPU(adapter, core, count);
   else {
     diagnostics.renderer = 'WebGL2 compatibility';
@@ -415,7 +415,7 @@ async function start() {
     diagnostics.adapter = activeBackend.adapter;
     diagnostics.adapterPath = 'WebGL2 compatibility';
     const note = $('backend-note'); note.hidden = false;
-    note.textContent = diagnostics.adapter.isFallbackAdapter ? 'Software rendering Â· functional QA' : 'Compatibility path Â· hardware not qualified';
+    note.textContent = diagnostics.adapter.isFallbackAdapter ? 'Software rendering · functional QA' : 'Compatibility path · hardware not qualified';
   }
   const backend = activeBackend;
   diagnostics.meshBytes = count * 16;
@@ -485,7 +485,7 @@ async function start() {
     previous = now; diagnostics.frames++;
     if (now - lastStats >= 750 && samples) {
       diagnostics.frameMs = frameTotal / samples; diagnostics.fps = 1000 / diagnostics.frameMs; diagnostics.cpuSubmitMs = cpuTotal / samples;
-      $('performance').textContent = `${Math.round(diagnostics.fps)} ${diagnostics.software ? 'rAF/s' : 'FPS'} Â· ${diagnostics.frameMs.toFixed(1)} ms`;
+      $('performance').textContent = `${Math.round(diagnostics.fps)} ${diagnostics.software ? 'rAF/s' : 'FPS'} · ${diagnostics.frameMs.toFixed(1)} ms`;
       $('performance').title = diagnostics.software ? `Animation-frame cadence; unchanged images are reused. Last CPU raster ${diagnostics.software.rasterMs.toFixed(1)} ms. Not GPU or uncached rendering throughput.` : `Measured animation-frame interval; CPU encode/submit ${diagnostics.cpuSubmitMs.toFixed(2)} ms. Not GPU execution time.`;
       updateDetails();
       frameTotal = cpuTotal = samples = 0; lastStats = now;
@@ -493,7 +493,7 @@ async function start() {
     if (!diagnostics.ready) {
       diagnostics.ready = true; diagnostics.startupMs = performance.now() - began;
       document.documentElement.dataset.ready = 'true'; message.hidden = true;
-      $('mesh').textContent = `${count.toLocaleString()} quads Â· ${diagnostics.renderer}${diagnostics.adapter.isFallbackAdapter ? ' (software)' : ''}`;
+      $('mesh').textContent = `${count.toLocaleString()} quads · ${diagnostics.renderer}${diagnostics.adapter.isFallbackAdapter ? ' (software)' : ''}`;
       updateDetails();
     }
     frameRequest = requestAnimationFrame(render);
