@@ -832,15 +832,16 @@
         "Trent rejected the v0.1.0 retrieve-and-return room and asked for gameplay closer to SteamWorld Dig. The existing Rust/WASM engine remains; the default game is now a three-tier mine rather than a temple facade. The historical expedition is retained as a regression scene.",
         "Hold F to excavate in the facing direction; W/S aim upward/downward. The open lift shaft uses W/S for controlled depth. Visible deposits become collectible only after exposure and proximity. Recall carries ore to the surface shop, where sales fund a carbide drill that cuts the deep hard rock. Recovering the buried ancient engine and returning it to camp completes the expedition. Bombs remain unlimited alternate excavation tools.",
         "Early trials exposed uncontrolled descent and a HUD/camp overlap. Controlled lift travel and revised camera framing correct those issues. Mining has separate extracted-material accounting; mixed bomb and drill tests compare every material against the original world. Native ordinary-input progression, exact reset and deterministic replay pass. Real-browser keyboard, delivered touch and synthetic Xbox input checks cover the loop separately.",
-        "This release does not establish human enjoyment or physical hardware qualification. It is a compact handcrafted mining game with one capability upgrade, not a complete SteamWorld Dig-scale campaign. No third-party art, levels or source were copied. The editable Library master remains inaccessible; this is the reviewed repository journal."
+        "This release does not establish human enjoyment or physical hardware qualification. It is a compact handcrafted mining game with one capability upgrade, not a complete SteamWorld Dig-scale campaign. No third-party art, levels or source were copied. The editable Library master remains inaccessible; this is the reviewed repository journal.",
+        "Production screenshots exposed a visual failure: mined tunnels retained a soil-colored rear shell and were hard to distinguish from solid ground. Excavation now removes the full destructible depth and reveals the dark patterned permanent rear rock. This makes the route visible while preserving bedrock and material accounting."
       ],
       "artifacts": [
         {
           "src": "assets/mining-v020.png",
-          "alt": "Actual runtime view of the three-layer mine, surface shop, lift and visible ore deposits",
+          "alt": "Actual runtime: Max stands in a visibly excavated passage with ore, cargo and the lift visible",
           "label": "Actual mining candidate",
           "type": "runtime",
-          "provenance": "reports/mining-browser-local-mining-final/verification.json"
+          "provenance": "reports/mining-browser-local-release-v020-contrast/verification.json"
         }
       ]
     }

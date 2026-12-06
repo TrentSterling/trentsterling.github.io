@@ -12,7 +12,7 @@
       "cfg": "movement_instant",
       "acceleration": null,
       "braking": null,
-      "sha256": "23a5e75cbe1c28474c4848c3ab7a49f8817c16069d5555832b8642daad44d677",
+      "sha256": "841ce3b7ef7a24612b57d4ed517cb7b10cda2f80b5cb4cb5c6925cd050fc4c2a",
       "bytes": 30315
     },
     {
@@ -20,7 +20,7 @@
       "cfg": "movement_soft",
       "acceleration": 14,
       "braking": 18,
-      "sha256": "d34e2b017dbd05e069a1d5f7ceb880cb60241436ed5ebf6abfd538d4a00ffa30",
+      "sha256": "745a945c19ffa0e41fe36fb15cb60af043c131dced5745d8c7f3fc98afc0b423",
       "bytes": 30363
     }
   ],
