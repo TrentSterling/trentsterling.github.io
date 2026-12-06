@@ -576,6 +576,41 @@
           "url": "https://tront.xyz/dynamitemax/"
         }
       ]
+    },
+    {
+      "id": "cut-into-stone",
+      "date": "2026-12-06",
+      "kind": "release",
+      "title": "Cut into stone",
+      "summary": "The column gains real carved recesses instead of a texture overlay.",
+      "body": [
+        "The broad column face was still plain beside the visual reference. This pass cuts an original geometric sun, stepped wings and foundation motif into its sandstone face, with a smaller diamond on the foreground ruin. These are actual empty microvoxels in the authoritative world, not decals or generated imagery.",
+        "The final carving removes 448 cells outside Max's fixed collision depth. Pristine collision and permanent bedrock are unchanged. The mesh grows from 11,740 to 12,468 quads. All three outward and return routes pass. Controlled captures cover every renderer; material and adversarial settlement checks preserve real mass and recover after an obstructing actor moves.",
+        "The first small motif clipped turquoise trim, so it was moved lower before release. A new test initially confused cumulative gameplay removal with initial world mass; that oracle was corrected to count both complete initial voxel volumes. The correction is preserved in the evidence, rather than changing product behavior to satisfy a mistaken test.",
+        "This is a modest architecture pass, not a claim that the miniature matches the concept art or that the complete adventure is finished. Fresh-player enjoyment and physical tablet/controller qualification remain pending."
+      ],
+      "artifacts": [
+        {
+          "src": "assets/carving-v016-baseline.png",
+          "alt": "Actual Golden Room baseline showing carved column facade comparison",
+          "label": "Actual geometry: baseline",
+          "type": "runtime",
+          "provenance": "reports/browser-local-carving-final/carving.json; same camera and current page with baseline/candidate WASM; SHA256 6cb4932b3883fe12e6292adb018c0bd6ef758514455389a05c4535d2f40fd033"
+        },
+        {
+          "src": "assets/carving-v016-candidate.png",
+          "alt": "Actual Golden Room candidate showing carved column facade comparison",
+          "label": "Actual geometry: candidate",
+          "type": "runtime",
+          "provenance": "reports/browser-local-carving-final/carving.json; same camera and current page with baseline/candidate WASM; SHA256 4b3e376e9ad71ebcbbb09b84f00d727e7308cfc92d1e53f9d09f9656a25601a5"
+        }
+      ],
+      "links": [
+        {
+          "label": "Explore the Golden Room",
+          "url": "https://tront.xyz/dynamitemax/"
+        }
+      ]
     }
   ],
   "snapshot": {
