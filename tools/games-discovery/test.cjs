@@ -17,7 +17,9 @@ test('WRECK ESTATE follows Demigod and all 128 existing cards, category classes,
   assert.equal(cards[1].href, 'https://tront.xyz/wreck/');
   assert.equal(browserProject(cards[1].href), true);
   assert.equal(cards[1].titleText, 'WRECK ESTATE (2026)');
-  const previous = html => html.replace('            ' + wreck + '\n', '');
+  const preview = require('../game-media/recorded-previews.json').find(item => item.before === 'id="preview-wreck-2026"');
+  assert.ok(preview && read('games/index.html').includes(wreck.replace(preview.before, preview.after)), 'exact WRECK ESTATE card with recorded gameplay');
+  const previous = html => html.replace(preview.after, preview.before).replace('            ' + wreck + '\n', '');
   assert.deepEqual(readCards(previous(read('games/index.html'))), readCards(previous(before)));
   const grid = html => html.match(/<main class="grid">[\s\S]*?<\/main>/)[0];
   assert.equal(grid(previous(read('games/index.html'))), grid(previous(before)));

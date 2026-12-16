@@ -54,8 +54,8 @@ assert.deepEqual(tinyExpected, readCards(tinyStorefront.previousAfter)[0], 'Tiny
 tinyExpected.href = tinyStorefront.href;
 const currentMissingYearHrefs = expectedCards.filter(card => !card.yearSpans.length).map(card => card.href);
 function normalizeReleasedForPreservation(html) {
-    html = html.replace('            ' + wreck + '\r\n', '').replace('            ' + wreck + '\n', '');
     html = require('../game-media/recorded-previews.cjs').normalizeForPreservation(html);
+    html = html.replace('            ' + wreck + '\r\n', '').replace('            ' + wreck + '\n', '');
     // These exact cards already exist on master. Remove them only for the
     // 117-card historical browser comparison; raw candidate checks retain all four.
     for (const entry of [...released.cards, ...recovered.cards, ...(recovered.retiredCards || [])]) {

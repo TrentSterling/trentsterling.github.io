@@ -44,5 +44,15 @@
     "frames": 300,
     "duration": 10.0,
     "fps": 30
+  },
+  {
+    "before": "id=\"preview-wreck-2026\"",
+    "after": "id=\"preview-wreck-2026\" data-preview=\"/games/media/wreck-2026.mp4?v=5a3855cfa289\"",
+    "file": "games/media/wreck-2026.mp4",
+    "bytes": 948598,
+    "sha256": "5a3855cfa2898875626ce9f7973e461839598e0880239606af9c3c118de53ab4",
+    "frames": 150,
+    "duration": 6,
+    "fps": 25
   }
 ]
