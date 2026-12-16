@@ -39,15 +39,20 @@ const report = { cases: [], errors: [], fixture: 'Exact local pages/assets, exte
     });
     for (const result of contrasts) assert.ok(result.ratio >= 4.5, `${result.label}: text contrast ${result.ratio}`);
   }
-  async function reset(page) { await page.locator('#games-reset').click(); assert.equal(await count(page), 128); }
+  async function reset(page) { await page.locator('#games-reset').click(); assert.equal(await count(page), 129); }
   try {
     for (const width of [320, 390, 768, 1440]) {
       const { context, page } = await open(width);
-      assert.equal(await count(page), 128);
+      assert.equal(await count(page), 129);
       assert.match(await page.locator('.grid .item:visible').first().innerText(), /^Project Demigod/);
-      assert.equal(await page.locator('#games-result-count').innerText(), '128 of 128 projects');
+      assert.equal(await page.locator('#games-result-count').innerText(), '129 of 129 projects');
       await readableControls(page);
       await page.screenshot({ path: path.join(out, `games-discovery-${width}.png`), fullPage: false });
+      await search(page).fill('WRECK ESTATE');
+      await page.locator('#games-browser').check();
+      assert.equal(await count(page), 1);
+      assert.equal(await page.locator('.grid .item:visible').getAttribute('href'), 'https://tront.xyz/wreck/');
+      await reset(page);
       await search(page).fill('  GEMs   shared  ');
       assert.equal(await count(page), 1);
       await page.locator('#games-browser').check();
@@ -57,10 +62,10 @@ const report = { cases: [], errors: [], fixture: 'Exact local pages/assets, exte
       assert.equal(await count(page), 0);
       assert.equal(await page.locator('.games-empty').isVisible(), true);
       await page.locator('.games-empty button').click();
-      assert.equal(await count(page), 128);
+      assert.equal(await count(page), 129);
       assert.equal(await search(page).evaluate(e => e === document.activeElement), true);
       await page.locator('#games-browser').check();
-      assert.equal(await count(page), 64);
+      assert.equal(await count(page), 65);
       await page.locator('#games-multiplayer').check();
       assert.equal(await count(page), 8);
       await page.locator('label[for="filter-prototype"]').click();
@@ -69,7 +74,7 @@ const report = { cases: [], errors: [], fixture: 'Exact local pages/assets, exte
       await search(page).fill('2026');
       assert.ok(await count(page) > 20);
       await search(page).press('Escape');
-      assert.equal(await count(page), 128);
+      assert.equal(await count(page), 129);
       await search(page).fill('jenns farm');
       assert.equal(await count(page), 1);
       await search(page).fill('<img src=x onerror=alert(1)>');
@@ -85,7 +90,7 @@ const report = { cases: [], errors: [], fixture: 'Exact local pages/assets, exte
       await reset(page);
       await page.locator('#games-browser').focus();
       await page.keyboard.press('Space');
-      assert.equal(await count(page), 64);
+      assert.equal(await count(page), 65);
       await search(page).fill('gems');
       await search(page).press('Tab');
       for (let i = 0; i < 8; i++) {
@@ -123,7 +128,7 @@ const report = { cases: [], errors: [], fixture: 'Exact local pages/assets, exte
         await page.reload({ waitUntil: 'networkidle' });
       }
       assert.equal(await page.locator('#games-search').count(), 0);
-      assert.equal(await count(page), 128);
+      assert.equal(await count(page), 129);
       await page.locator('label[for="filter-tool"]').click();
       assert.equal(await count(page), await page.locator('.grid .item.tag-tool').count());
       await context.close();
@@ -142,7 +147,7 @@ const report = { cases: [], errors: [], fixture: 'Exact local pages/assets, exte
     assert.equal(await home.getByRole('link', { name: 'My itch.io Games', exact: true }).getAttribute('href'), 'https://trent.itch.io/');
     await home.getByRole('link', { name: 'View All My Games', exact: true }).click();
     await home.waitForURL('**/games/');
-    assert.equal(await count(home), 128);
+    assert.equal(await count(home), 129);
     await home.close();
     assert.deepEqual(report.errors, []);
     report.status = 'passed';

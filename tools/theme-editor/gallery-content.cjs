@@ -36,6 +36,16 @@ const expectedCards = baseline.cards.map(original => {
 expectedCards.splice(1, 0, ...released.cards.map(card => readCards(card.markup)[0]));
 expectedCards.splice(1 + released.cards.length, 0, ...recovered.cards.map(card => readCards(card.markup)[0]));
 expectedCards.splice(1, 0, craftmine2.expectedCard); // Demigod stays first; every historical card retains its relative position.
+const wreck = '<a id="card-wreck" href="https://tront.xyz/wreck/" target="_blank" rel="noopener" class="item tag-game tag-prototype" style="--highlight-color: #ffbd32;"><div class="image-container" id="preview-wreck-2026"><img class="bg-image" src="/wreck/cover.jpg" alt="Timber and siding fly from a collapsing bungalow in WRECK ESTATE" loading="lazy" decoding="async" width="640" height="360"></div><div class="card-content"><h3 class="card-title">WRECK ESTATE <span>(2026)</span></h3><p class="blurb">Knock out a single brick or bring down a city block. Switch on structural X-ray to see what’s still holding the roof up. Mouse and keyboard.</p><div class="tags"><span class="tag">Game</span><span class="tag">Prototype</span></div></div></a>';
+expectedCards.splice(1, 0, readCards(wreck)[0]);
+// Keep the current gallery dates in the live checks and the original dates in the historical fixture.
+for (const [slug, year] of [['/blog/posts/rigidbody-duder-loopstuck/', 2020], ['https://trent.itch.io/loopstuck', 2022]]) {
+    const card = expectedCards.find(entry => entry.href === slug);
+    assert.deepEqual(card.yearSpans, ['(2019)']);
+    card.titleHtml = card.titleHtml.replace('(2019)', '(' + year + ')');
+    card.titleText = card.titleText.replace('(2019)', '(' + year + ')');
+    card.yearSpans = ['(' + year + ')'];
+}
 // Tiny's already-published storefront changes only its destination. Keep the
 // recovered historical markup frozen for the 117-card comparison above.
 const tinyStorefront = require('../game-media/four-game-refresh-20261019.json').entries.find(entry => entry.slug === 'tinyzombies');
@@ -44,6 +54,7 @@ assert.deepEqual(tinyExpected, readCards(tinyStorefront.previousAfter)[0], 'Tiny
 tinyExpected.href = tinyStorefront.href;
 const currentMissingYearHrefs = expectedCards.filter(card => !card.yearSpans.length).map(card => card.href);
 function normalizeReleasedForPreservation(html) {
+    html = html.replace('            ' + wreck + '\r\n', '').replace('            ' + wreck + '\n', '');
     html = require('../game-media/recorded-previews.cjs').normalizeForPreservation(html);
     // These exact cards already exist on master. Remove them only for the
     // 117-card historical browser comparison; raw candidate checks retain all four.
@@ -142,4 +153,4 @@ if (require.main === module) {
     assertSource(fs.readFileSync(process.argv[2] || path.resolve(__dirname, '../../games/index.html'), 'utf8'));
     console.log('PASS: all historical cards, CraftMine 2, and reviewed release cards preserve their exact content and order.');
 }
-module.exports = { baseline, released, recovered, expectedCards, normalizeReleasedForPreservation, currentMissingYearHrefs, normalizeYearsForPreservation, readCards, assertCards, assertHistoricalCards, assertSource, assertRendered };
+module.exports = { wreck, baseline, released, recovered, expectedCards, normalizeReleasedForPreservation, currentMissingYearHrefs, normalizeYearsForPreservation, readCards, assertCards, assertHistoricalCards, assertSource, assertRendered };

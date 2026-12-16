@@ -1,6 +1,6 @@
 # Catalog discovery
 
-The catalog remains the source of truth: 128 static cards, unchanged category radios,
+The catalog remains the source of truth: 129 static cards, unchanged category radios,
 ordering, descriptions, dates, links, images and previews. Search is an additive
 progressive enhancement. It is not a second catalog or a repository crawler.
 
@@ -9,13 +9,14 @@ progressive enhancement. It is not a second catalog or a repository crawler.
 `assets/js/games-discovery.js` contains explicit, conservative capability sets.
 Never infer browser availability from a hostname, a preview, or the `Game` class.
 
-- The 64 browser paths are existing catalog destinations for browser games, demos,
+- The 65 browser paths are existing catalog destinations for browser games, demos,
   or utilities. The runtime/canvas capture specifications in
   `tools/game-media/capture.cjs`, `takes.cjs`, `prototype-retakes.cjs`,
   `four-game-refresh-20261019.json`, `six-game-refresh-20261019.json`, and
   `recorded-previews.json` document the browser implementations. Local published
   pages additionally contain the runtimes or play/demo links. Splitter4GPT is
   explicitly described as a web utility in the existing card.
+- WRECK ESTATE runs in a desktop browser at `/wreck/`. Its Three.js renderer and Rapier worker ship with the independent wreck project.
 - Tiny Zombies uses the current `/games/tiny-zombies/` storefront, whose Play
   links launch the existing `/tinyzombies/` browser game.
 - Jenn's Farm keeps its `/jennsfarm/` landing and routes both Play buttons to the

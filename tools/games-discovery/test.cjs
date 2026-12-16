@@ -4,19 +4,23 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { browserPaths, multiplayerTitles, normalize, browserProject, matches } = require('../../assets/js/games-discovery.js');
-const { readCards } = require('../theme-editor/gallery-content.cjs');
+const { readCards, wreck } = require('../theme-editor/gallery-content.cjs');
 const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const cards = readCards(read('games/index.html'));
 
-test('all 128 cards, category classes, personal copy, links and media remain byte-identical', () => {
+test('WRECK ESTATE follows Demigod and all 128 existing cards, category classes, personal copy, links and media remain byte-identical', () => {
   const base = process.env.THEME_BASELINE_ROOT;
   assert.ok(base, 'THEME_BASELINE_ROOT must identify the PR base');
   const before = fs.readFileSync(path.join(base, 'games/index.html'), 'utf8');
-  assert.equal(cards.length, 128);
-  assert.deepEqual(cards, readCards(before));
+  assert.equal(cards.length, 129);
+  assert.equal(cards[1].href, 'https://tront.xyz/wreck/');
+  assert.equal(browserProject(cards[1].href), true);
+  assert.equal(cards[1].titleText, 'WRECK ESTATE (2026)');
+  const previous = html => html.replace('            ' + wreck + '\n', '');
+  assert.deepEqual(readCards(previous(read('games/index.html'))), readCards(previous(before)));
   const grid = html => html.match(/<main class="grid">[\s\S]*?<\/main>/)[0];
-  assert.equal(grid(read('games/index.html')), grid(before));
+  assert.equal(grid(previous(read('games/index.html'))), grid(previous(before)));
   assert.match(cards[0].titleText, /^Project Demigod/);
   for (const file of ['games/index.html', 'index.html']) {
     const nav = html => html.match(/<nav id="magic-navbar-container"[\s\S]*?<\/nav>/)[0];
@@ -25,7 +29,7 @@ test('all 128 cards, category classes, personal copy, links and media remain byt
   for (const file of ['sitemap.xml', 'sitemap-pages.xml']) assert.equal(read(file), fs.readFileSync(path.join(base, file), 'utf8'));
 });
 test('browser capability is an explicit list with one current card per route', () => {
-  assert.equal(browserPaths.size, 64);
+  assert.equal(browserPaths.size, 65);
   const browserCards = cards.filter(c => browserProject(c.href));
   assert.equal(browserCards.length, browserPaths.size);
   for (const slug of browserPaths) assert.equal(browserCards.filter(c => new URL(c.href, 'https://tront.xyz').pathname.replace(/^\/|\/$/g, '') === slug).length, 1, slug);
@@ -48,12 +52,14 @@ test('Farm landing launches the published successor without removing the legacy 
   assert.match(legacy, /<title>Jenn's Farm<\/title>/);
   assert.equal(legacy, fs.readFileSync(path.join(process.env.THEME_BASELINE_ROOT, 'jennsfarm/play/index.html'), 'utf8'));
 });
-test('route preservation only allows the exact Tiny and Farm repairs', () => {
+test('route preservation only allows the exact Wreck, Tiny and Farm changes', () => {
   const routes = require('./routes.cjs');
   for (const file of new Set(routes.changes.map(change => change.file))) {
     const current = read(file);
     const before = fs.readFileSync(path.join(process.env.THEME_BASELINE_ROOT, file), 'utf8');
-    assert.equal(routes.normalize(current, file), routes.normalize(before, file));
+    const oldRoutes = text => file === 'assets/js/games-discovery.js'
+      ? text.replace("    'wreck', 'craftmine2',", "    'craftmine2',") : text;
+    assert.equal(routes.normalize(oldRoutes(current), file), routes.normalize(oldRoutes(before), file));
     assert.equal(routes.normalize(current + 'changed', file), routes.normalize(current, file) + 'changed');
     assert.equal(routes.normalize(current, 'unrelated.html'), current);
   }
